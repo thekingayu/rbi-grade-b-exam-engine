@@ -152,7 +152,11 @@ export async function evaluateAndPersistTest(
   onProgress?: EvaluationProgressCallback
 ): Promise<TestAttempt> {
   const answersMap: Record<string, string> = { ...(testData.answers || {}) };
-  const negativePenaltyFraction = testData.negativeMarks === 0 ? 0 : 0.25;
+  const negativePenaltyFraction = testData.negativeMarks === 0
+    ? 0
+    : (typeof testData.negativeMarks === 'number' && testData.negativeMarks > 0
+        ? testData.negativeMarks
+        : 0.25);
 
   // 1. Reconcile and calculate MCQ scores
   onProgress?.('Scoring multiple-choice questions...', 20);
@@ -394,6 +398,10 @@ export async function evaluateAndPersistTest(
       }
 
       if (isMistake) {
+        const resolvedTrack =
+          testData.examTrack === 'grade-a' || String(qSubjectSlug || '').startsWith('grade-a-')
+            ? 'grade-a'
+            : 'grade-b';
         const mistakeId = `mistake_${testId}_${qId}`;
         const mistakeData = sanitizeForFirestore({
           id: mistakeId,
@@ -401,6 +409,7 @@ export async function evaluateAndPersistTest(
           testId,
           subjectId: qSubjectId,
           subjectSlug: qSubjectSlug,
+          examTrack: resolvedTrack,
           questionId: qId,
           type: q.type,
           topic: q.topic || 'General Theory',

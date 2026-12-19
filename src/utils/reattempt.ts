@@ -119,6 +119,7 @@ export async function createFreshReattemptTest(
   if (typeof resolvedSource.sectionalTimingEnabled === 'boolean') {
     cleanPayload.sectionalTimingEnabled = resolvedSource.sectionalTimingEnabled;
   }
+  cleanPayload.examTrack = resolvedSource.examTrack === 'grade-a' ? 'grade-a' : 'grade-b';
 
   const sanitized = sanitizeForFirestore(cleanPayload);
   const fullPreloadedTest: TestAttempt = {

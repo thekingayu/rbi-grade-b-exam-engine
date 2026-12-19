@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { BookOpen, Heart, ArrowUp, ShieldCheck } from 'lucide-react';
 import { MotionSection } from './MotionPrimitives';
+import { useSubject } from '../context/SubjectContext';
 
 export function Footer() {
+  const { examTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
       if ((window as any).__lenis) {
@@ -26,16 +29,18 @@ export function Footer() {
               </div>
               <div>
                 <div className="font-heading text-base sm:text-lg font-black tracking-tight leading-none">
-                  RBI GRADE B × Engine
+                  {isGradeA ? 'RBI GRADE A × Engine' : 'RBI GRADE B × Engine'}
                 </div>
                 <div className="text-[9px] sm:text-[10px] font-mono tracking-widest uppercase text-[#66665E] dark:text-[#A3A399] mt-0.5 sm:mt-1">
-                  OFFICER CADRE · CYCLE 2026–27
+                  {isGradeA ? 'ASSISTANT MANAGER · CYCLE 2026–27' : 'OFFICER CADRE · CYCLE 2026–27'}
                 </div>
               </div>
             </Link>
 
             <p className="hidden sm:block text-xs sm:text-sm text-[#66665E] dark:text-[#A3A399] leading-relaxed max-w-md">
-              Structured preparation workspace calibrated strictly to Reserve Bank of India Phase I &amp; Phase II standards—featuring Dual-Track question synthesis, PYQs, and spaced-repetition mistaking tracking.
+              {isGradeA
+                ? 'Structured preparation workspace calibrated strictly to Reserve Bank of India Grade A (General) Paper 1 & Paper 2 standards—featuring isolated progress tracking, PYQs, flashcards, and mistake review.'
+                : 'Structured preparation workspace calibrated strictly to Reserve Bank of India Phase I & Phase II standards—featuring Dual-Track question synthesis, PYQs, and spaced-repetition mistaking tracking.'}
             </p>
           </div>
 
@@ -72,19 +77,29 @@ export function Footer() {
                 RBI Syllabus Matrix
               </h4>
               <span className="font-mono text-[9px] sm:text-[10px] font-bold text-[#0D47FF] dark:text-[#ECD5FF]">
-                375 MERIT MARKS
+                {isGradeA ? '240 MERIT MARKS' : '375 MERIT MARKS'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-              {[
-                { label: 'General Awareness', weight: '80 Qs' },
-                { label: 'Quant & Reasoning', weight: '30 + 60 Qs' },
-                { label: 'English Language', weight: '30 Qs' },
-                { label: 'Phase II: ESI', weight: 'Paper I' },
-                { label: 'Phase II: Writing', weight: 'Paper II' },
-                { label: 'Phase II: FM', weight: 'Paper III' }
-              ].map((item) => (
+              {(isGradeA
+                ? [
+                    { label: 'Paper 1: Reasoning', weight: '50 Qs' },
+                    { label: 'Paper 1: Quant', weight: '40 Qs' },
+                    { label: 'Paper 1: English', weight: '40 Qs' },
+                    { label: 'Paper 1: GA', weight: '40 Qs' },
+                    { label: 'Paper 2: Writing', weight: '30 Marks' },
+                    { label: 'Interaction', weight: '40 Marks' }
+                  ]
+                : [
+                    { label: 'General Awareness', weight: '80 Qs' },
+                    { label: 'Quant & Reasoning', weight: '30 + 60 Qs' },
+                    { label: 'English Language', weight: '30 Qs' },
+                    { label: 'Phase II: ESI', weight: 'Paper I' },
+                    { label: 'Phase II: Writing', weight: 'Paper II' },
+                    { label: 'Phase II: FM', weight: 'Paper III' }
+                  ]
+              ).map((item) => (
                 <div
                   key={item.label}
                   className="px-2.5 py-1.5 sm:p-2.5 rounded-lg bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/40 transition-colors flex items-center justify-between gap-1.5 sm:block"
@@ -104,7 +119,7 @@ export function Footer() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0D47FF] dark:text-[#ECD5FF]" />
             <span className="font-medium text-[#141413] dark:text-[#FAF8EC]">
-              &copy; {new Date().getFullYear()} RBI Grade B Engine.
+              &copy; {new Date().getFullYear()} {isGradeA ? 'RBI Grade A Engine.' : 'RBI Grade B Engine.'}
             </span>
           </div>
 

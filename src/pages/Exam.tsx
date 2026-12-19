@@ -554,17 +554,26 @@ export function Exam({ user }: { user: User }) {
     ? activeSectionMeta.questionCount
     : test.questions.length;
 
+  const isGradeATest = test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-'));
+  const trackLabel = isGradeATest ? 'RBI Grade A' : 'RBI Grade B';
+
   const isEnglishWritingQuestion =
     currentQ.sectionId === 'sub_english_writing' ||
+    currentQ.sectionId === 'sub_ga_english_writing' ||
     currentQ.subjectSlug === 'english-writing' ||
-    test.subjectSlug === 'english-writing';
+    currentQ.subjectSlug === 'grade-a-english-writing' ||
+    test.subjectSlug === 'english-writing' ||
+    test.subjectSlug === 'grade-a-english-writing';
 
   const mcqMarkLabel = currentQ.maxMarks
     ? `+${currentQ.maxMarks} Mark${currentQ.maxMarks > 1 ? 's' : ''}`
     : '+1 Mark';
-  const mcqNegVal = test.negativeMarks === 0
+  const negRate = test.negativeMarks === 0
     ? 0
-    : Number((0.25 * (currentQ.maxMarks || 1)).toFixed(2));
+    : (typeof test.negativeMarks === 'number' && test.negativeMarks > 0 ? test.negativeMarks : 0.25);
+  const mcqNegVal = negRate === 0
+    ? 0
+    : Number((negRate * (currentQ.maxMarks || 1)).toFixed(2));
 
   return (
     <motion.div
@@ -588,7 +597,7 @@ export function Exam({ user }: { user: User }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-heading text-xs sm:text-lg font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] truncate">
-                RBI GRADE B <span className="hidden md:inline text-[#0D47FF] dark:text-[#ECD5FF]">× Engine</span>
+                {isGradeATest ? 'RBI GRADE A' : 'RBI GRADE B'} <span className="hidden md:inline text-[#0D47FF] dark:text-[#ECD5FF]">× Engine</span>
               </span>
               {test.reattemptOfTestId && (
                 <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#FFD426] text-[#141413] border border-[#141413] text-[10px] font-mono font-bold uppercase tracking-wider shrink-0">
@@ -737,7 +746,7 @@ export function Exam({ user }: { user: User }) {
               {currentQ.isPyq && (
                 <span className="px-3 py-1 bg-[#FFD426] border-[1.5px] border-[#141413] text-[#141413] text-xs font-mono font-bold uppercase tracking-wider rounded-md flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-[#141413] shrink-0" />
-                  <span>{currentQ.pyqYear || 'RBI Grade B PYQ'}</span>
+                  <span>{currentQ.pyqYear || `${trackLabel} PYQ`}</span>
                 </span>
               )}
             </div>
@@ -834,15 +843,15 @@ export function Exam({ user }: { user: User }) {
                             onChange={(e) => handleAnswerChange(e.target.value)}
                             placeholder={
                               isEnglishWritingQuestion
-                                ? 'Draft your Paper II response focusing on coherence, formal register, clarity, and structure...'
-                                : 'Type your structured answer here adhering to RBI Grade B Phase II guidelines...'
+                                ? `Draft your ${isGradeATest ? 'Paper 2' : 'Paper II'} response focusing on coherence, formal register, clarity, and structure...`
+                                : `Type your structured answer here adhering to ${trackLabel} descriptive guidelines...`
                             }
                             className="w-full h-56 sm:h-96 p-3.5 sm:p-6 bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] outline-none text-[#141413] dark:text-[#FAF8EC] resize-y text-sm sm:text-lg leading-relaxed"
                           />
                           <div className="flex flex-wrap justify-between items-center gap-2 mt-3">
                             <span className="text-xs font-mono text-[#66665E] dark:text-[#A3A399]">
                               {isEnglishWritingQuestion
-                                ? 'Paper II Standard: Clarity • Tone • Vocabulary • Analytical Precision'
+                                ? `${isGradeATest ? 'Paper 2' : 'Paper II'} Standard: Clarity • Tone • Vocabulary • Analytical Precision`
                                 : 'Phase II Standard: Statutory provisions • Regulatory circulars • Policy implications'}
                             </span>
                             <span className="text-xs sm:text-sm font-bold text-[#141413] dark:text-[#FAF8EC] bg-[#FAF8EC] dark:bg-[#141413] border border-[#E5E1CE] dark:border-[#2E2E2A] px-3 py-1 rounded-md font-mono tabular-nums">
@@ -1031,7 +1040,7 @@ export function Exam({ user }: { user: User }) {
             Advance to Next Section?
           </h3>
           <p className="text-[#40403B] dark:text-[#A3A399] font-medium mb-6 leading-relaxed text-sm">
-            Under RBI Grade B Sectional Lock, <strong className="text-[#141413] dark:text-[#FAF8EC]">{activeSectionMeta?.name}</strong> will be locked immediately and you will unlock{' '}
+            Under {trackLabel} Sectional Lock, <strong className="text-[#141413] dark:text-[#FAF8EC]">{activeSectionMeta?.name}</strong> will be locked immediately and you will unlock{' '}
             <strong className="text-[#0D47FF] dark:text-[#ECD5FF]">
               {test.sections?.[activeSectionIndex + 1]?.name}
             </strong>.
@@ -1179,7 +1188,7 @@ export function Exam({ user }: { user: User }) {
                 />
               </div>
               <p className="text-xs text-[#66665E] dark:text-[#A3A399]">
-                Evaluating your answers against official RBI Grade B criteria and saving permanent records...
+                Evaluating your answers against official {trackLabel} criteria and saving permanent records...
               </p>
             </motion.div>
           </motion.div>

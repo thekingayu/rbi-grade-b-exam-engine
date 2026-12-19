@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SYLLABUS_SECTIONS } from './Syllabus';
+import { GRADE_A_SYLLABUS_SECTIONS } from '../data/gradeASubjects';
 import { calculateDaysRemaining } from '../utils/date';
 import { FuturisticSpinner } from '../components/FuturisticLoader';
 import { OfficerLanyardPass, downloadOfficerPassSVG } from '../components/SignatureGraphics';
@@ -78,8 +79,10 @@ export function Profile({ user }: { user: User }) {
     notes,
     syncStatus,
     lastSyncedAt,
-    refreshSync
+    refreshSync,
+    examTrack
   } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
 
   const [displayName, setDisplayName] = useState(
     userProfile?.displayName || user.displayName || user.email?.split('@')[0] || 'Cadre Officer'
@@ -160,24 +163,27 @@ export function Profile({ user }: { user: User }) {
   const daysRemaining = calculateDaysRemaining(tempExamDate);
 
   const syllabusSummary = useMemo(() => {
-    const sections = SYLLABUS_SECTIONS.map((sec) => {
+    const activeSections = isGradeA ? GRADE_A_SYLLABUS_SECTIONS : SYLLABUS_SECTIONS;
+    const sections = activeSections.map((sec) => {
       const total = sec.topics.length;
       const done = sec.topics.filter((t) => Boolean(syllabusProgress[t.id])).length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
       const shortLabel =
-        sec.subjectSlug === 'general-awareness'
+        sec.subjectSlug === 'general-awareness' || sec.subjectSlug === 'grade-a-ga'
           ? 'Gen. Awareness'
-          : sec.subjectSlug === 'reasoning'
+          : sec.subjectSlug === 'reasoning' || sec.subjectSlug === 'grade-a-reasoning'
             ? 'Reasoning'
-            : sec.subjectSlug === 'english'
+            : sec.subjectSlug === 'english' || sec.subjectSlug === 'grade-a-english'
               ? 'English'
-              : sec.subjectSlug === 'quant'
+              : sec.subjectSlug === 'quant' || sec.subjectSlug === 'grade-a-quant'
                 ? 'Quant'
-                : sec.subjectSlug === 'esi'
-                  ? 'ESI'
-                  : sec.subjectSlug === 'fm'
-                    ? 'Finance & Mgmt'
-                    : sec.title;
+                : sec.subjectSlug === 'grade-a-english-writing'
+                  ? 'English Writing'
+                  : sec.subjectSlug === 'esi'
+                    ? 'ESI'
+                    : sec.subjectSlug === 'fm'
+                      ? 'Finance & Mgmt'
+                      : sec.title;
       return {
         code: sec.code,
         shortLabel,
@@ -197,7 +203,7 @@ export function Profile({ user }: { user: User }) {
       completedTopics,
       overallPct,
     };
-  }, [syllabusProgress]);
+  }, [syllabusProgress, isGradeA]);
 
   const isDirty = useMemo(() => {
     const baseName = (userProfile?.displayName || user.displayName || user.email?.split('@')[0] || 'Cadre Officer').trim();
@@ -388,8 +394,15 @@ export function Profile({ user }: { user: User }) {
         bio: bio.trim(),
         phone: phone.trim(),
         targetExamYear: '2026-27',
-        targetExamDate: tempExamDate,
-        targetScoreGoal: tempScoreGoal
+        ...(isGradeA
+          ? {
+              gradeATargetExamDate: tempExamDate,
+              gradeATargetScoreGoal: tempScoreGoal
+            }
+          : {
+              targetExamDate: tempExamDate,
+              targetScoreGoal: tempScoreGoal
+            })
       });
 
       setSavedSuccess(true);
@@ -564,7 +577,7 @@ export function Profile({ user }: { user: User }) {
             {/* Officer Details */}
             <div className="flex-1 text-center sm:text-left min-w-0 w-full">
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#0D47FF] dark:text-[#ECD5FF] mb-1">
-                RBI GRADE B · {stream} STREAM · {category}
+                {isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'} · {stream} STREAM · {category}
               </p>
 
               <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#141413] dark:text-[#FAF8EC] tracking-tight break-words">

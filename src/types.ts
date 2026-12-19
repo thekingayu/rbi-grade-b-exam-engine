@@ -1,12 +1,17 @@
 export type TestStatus = 'setup' | 'in-progress' | 'completed';
 
+export type ExamTrack = 'grade-b' | 'grade-a';
+
 export type ExamMode =
   | 'Full Mock'
   | 'Sectional'
   | 'Topic Drill'
   | 'Quick 10-min'
   | 'Full Phase 1 Mock'
-  | 'Full Phase 2 Mock';
+  | 'Full Phase 2 Mock'
+  | 'Full Paper 1 Mock'
+  | 'Full Paper 2 Mock'
+  | 'Complete Grade A CBT';
 
 export interface UserProfile {
   displayName?: string;
@@ -19,10 +24,14 @@ export interface UserProfile {
   dailyStudyHours?: number;
   bio?: string;
   phone?: string;
+  activeExamTrack?: ExamTrack;
   targetExamYear?: string;
   targetExamDate?: string;
   targetScoreGoal?: number;
   syllabusProgress?: Record<string, boolean>;
+  gradeATargetExamDate?: string;
+  gradeATargetScoreGoal?: number;
+  gradeASyllabusProgress?: Record<string, boolean>;
   updatedAt?: number;
 }
 
@@ -54,6 +63,7 @@ export interface Subject {
   slug: string;
   name: string;
   phase: 'Phase 1' | 'Phase 2';
+  examTrack?: ExamTrack;
   accentColor: string;
   icon: string;
   totalMarks: number;
@@ -76,6 +86,7 @@ export interface SubjectNote {
   userId: string;
   subjectId: string;
   subjectSlug: string;
+  examTrack?: ExamTrack;
   fileName: string;
   extractedText: string;
   size: number;
@@ -88,6 +99,7 @@ export interface MistakeEntry {
   testId: string;
   subjectId: string;
   subjectSlug: string;
+  examTrack?: ExamTrack;
   questionId: string;
   type: 'MCQ' | 'Descriptive';
   topic: string;
@@ -111,6 +123,7 @@ export interface TestConfig {
   descDynamic: number;
   pyqCount?: number;
   mode?: ExamMode;
+  examTrack?: ExamTrack;
   targetTopic?: string;
   difficulty?: 'Easy' | 'Moderate' | 'Hard';
   timerEnabled?: boolean;
@@ -222,6 +235,7 @@ export interface TestAttempt {
   subjectId: string;
   subjectSlug: string;
   subjectName?: string;
+  examTrack?: ExamTrack;
   mode?: ExamMode;
   targetTopic?: string;
   isFullPhaseExam?: boolean;
@@ -299,6 +313,7 @@ export interface FlashcardDeck {
   subjectId: string;
   subjectSlug: string;
   subjectName: string;
+  examTrack?: ExamTrack;
   title: string;
   topic: string;
   sourceFileNames: string[];
@@ -319,6 +334,7 @@ export interface FlashcardSession {
   subjectId: string;
   subjectSlug: string;
   subjectName: string;
+  examTrack?: ExamTrack;
   topic: string;
   mode: 'full' | 'weak-drill';
   startedAt: number;

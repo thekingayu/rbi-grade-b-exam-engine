@@ -21,7 +21,12 @@ const ACCENT_PAIRINGS: Record<string, string> = {
   english: '#F43F5E',
   esi: '#EA580C',
   'english-writing': '#6366F1',
-  fm: '#059669'
+  fm: '#059669',
+  'grade-a-ga': '#14B8A6',
+  'grade-a-reasoning': '#0EA5E9',
+  'grade-a-quant': '#4F46E5',
+  'grade-a-english': '#F43F5E',
+  'grade-a-english-writing': '#6366F1'
 };
 
 export function SubjectCard({ subject, tests }: SubjectCardProps) {

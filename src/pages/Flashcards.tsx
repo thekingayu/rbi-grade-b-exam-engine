@@ -57,6 +57,7 @@ import {
 } from '../types';
 import {
   isSyncDocument,
+  matchesExamTrack,
   handleFirestoreError,
   OperationType
 } from '../utils/firestore';
@@ -182,7 +183,8 @@ async function compressImageForFastUpload(file: File): Promise<File> {
 }
 
 export function Flashcards({ user }: { user: User }) {
-  const { subjects, activeSubject } = useSubject();
+  const { subjects, activeSubject, examTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
   const [searchParams, setSearchParams] = useSearchParams();
 
   const usableSubjects = useMemo(
@@ -213,18 +215,32 @@ export function Flashcards({ user }: { user: User }) {
   };
 
   // Firestore real-time state (hydrated instantaneously from uid-scoped cache)
-  const [decks, setDecks] = useState<FlashcardDeck[]>(() => readCachedFlashcardDecks(user.uid));
-  const [sessions, setSessions] = useState<FlashcardSession[]>(() =>
+  const [allDecks, setAllDecks] = useState<FlashcardDeck[]>(() => readCachedFlashcardDecks(user.uid));
+  const [allSessions, setAllSessions] = useState<FlashcardSession[]>(() =>
     readCachedFlashcardSessions(user.uid)
   );
-  const [savedNotes, setSavedNotes] = useState<SubjectNote[]>([]);
+  const [allSavedNotes, setAllSavedNotes] = useState<SubjectNote[]>([]);
   const [loadingData, setLoadingData] = useState(
     () => readCachedFlashcardDecks(user.uid).length === 0 && readCachedFlashcardSessions(user.uid).length === 0
   );
 
+  // Track-isolated live slices
+  const decks = useMemo(
+    () => allDecks.filter((d) => matchesExamTrack(d.examTrack || (d.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    [allDecks, examTrack]
+  );
+  const sessions = useMemo(
+    () => allSessions.filter((s) => matchesExamTrack(s.examTrack || (s.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    [allSessions, examTrack]
+  );
+  const savedNotes = useMemo(
+    () => allSavedNotes.filter((n) => matchesExamTrack(n.examTrack || (n.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    [allSavedNotes, examTrack]
+  );
+
   // Create Studio state
   const [selectedSubjectSlug, setSelectedSubjectSlug] = useState<string>(
-    searchParams.get('subject') || activeSubject?.slug || usableSubjects[0]?.slug || 'general-awareness'
+    searchParams.get('subject') || activeSubject?.slug || usableSubjects[0]?.slug || (isGradeA ? 'grade-a-ga' : 'general-awareness')
   );
   const [uploadedFiles, setUploadedFiles] = useState<UploadedPreviewFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -262,12 +278,18 @@ export function Flashcards({ user }: { user: User }) {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Ensure valid default subject
+  // Ensure valid default subject and reset filters when track changes
   useEffect(() => {
     if (usableSubjects.length > 0 && !usableSubjects.some((s) => s.slug === selectedSubjectSlug)) {
       setSelectedSubjectSlug(usableSubjects[0].slug);
     }
   }, [usableSubjects, selectedSubjectSlug]);
+
+  useEffect(() => {
+    setDecksSubjectFilter('all');
+    setHistorySubjectFilter('all');
+    setSelectedSavedNoteIds([]);
+  }, [examTrack]);
 
   // Revoke object URLs on unmount
   useEffect(() => {
@@ -281,8 +303,8 @@ export function Flashcards({ user }: { user: User }) {
   // Real-time dual-target Firestore subscriptions for Decks, Sessions, and Saved Notes
   useEffect(() => {
     const unsubFlashcards = subscribeFlashcardData(user.uid, {
-      onDecks: (list) => setDecks(list),
-      onSessions: (list) => setSessions(list),
+      onDecks: (list) => setAllDecks(list),
+      onSessions: (list) => setAllSessions(list),
       onReady: () => setLoadingData(false)
     });
 
@@ -293,7 +315,7 @@ export function Flashcards({ user }: { user: User }) {
           .filter((d) => !isSyncDocument(d.id, d.data()))
           .map((d) => ({ id: d.id, ...d.data() })) as SubjectNote[];
         list.sort((a, b) => b.uploadedAt - a.uploadedAt);
-        setSavedNotes(list);
+        setAllSavedNotes(list);
       },
       () => {}
     );
@@ -425,6 +447,7 @@ export function Flashcards({ user }: { user: User }) {
       });
       formData.append('subjectName', selectedSubject.name);
       formData.append('subjectSlug', selectedSubject.slug);
+      formData.append('examTrack', examTrack);
       formData.append('topic', topicInput.trim());
       formData.append('cardCount', String(cardCount));
       formData.append('difficulty', difficulty);
@@ -471,6 +494,7 @@ export function Flashcards({ user }: { user: User }) {
       const newDeck: FlashcardDeck = {
         id: deckId,
         userId: user.uid,
+        examTrack,
         subjectId: selectedSubject.id,
         subjectSlug: selectedSubject.slug,
         subjectName: selectedSubject.name,
@@ -486,7 +510,7 @@ export function Flashcards({ user }: { user: User }) {
       };
 
       // Persist deck asynchronously across dual resilient Firestore targets so 3D Study Player opens immediately
-      setDecks((prev) => [newDeck, ...prev.filter((d) => d.id !== newDeck.id)]);
+      setAllDecks((prev) => [newDeck, ...prev.filter((d) => d.id !== newDeck.id)]);
       saveFlashcardDeckToDb(user, newDeck).catch((err) => {
         console.error('Background flashcard deck save failed:', err);
       });
@@ -526,10 +550,10 @@ export function Flashcards({ user }: { user: User }) {
     try {
       if (deleteTarget.kind === 'deck') {
         await deleteFlashcardDeckFromDb(user.uid, deleteTarget.id);
-        setDecks((prev) => prev.filter((d) => d.id !== deleteTarget.id));
+        setAllDecks((prev) => prev.filter((d) => d.id !== deleteTarget.id));
       } else {
         await deleteFlashcardSessionFromDb(user.uid, deleteTarget.id);
-        setSessions((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+        setAllSessions((prev) => prev.filter((s) => s.id !== deleteTarget.id));
       }
       setDeleteTarget(null);
     } catch (err) {
@@ -545,6 +569,7 @@ export function Flashcards({ user }: { user: User }) {
     const fallbackDeck: FlashcardDeck = existingDeck || {
       id: session.deckId,
       userId: session.userId,
+      examTrack: session.examTrack || (session.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'),
       subjectId: session.subjectId,
       subjectSlug: session.subjectSlug,
       subjectName: session.subjectName,
@@ -813,11 +838,11 @@ export function Flashcards({ user }: { user: User }) {
             switchTab('history');
           }}
           onSessionSaved={(savedSession) => {
-            setSessions((prev) => [
+            setAllSessions((prev) => [
               savedSession,
               ...prev.filter((s) => s.id !== savedSession.id)
             ]);
-            setDecks((prev) =>
+            setAllDecks((prev) =>
               prev.map((d) =>
                 d.id === savedSession.deckId
                   ? {
@@ -972,7 +997,7 @@ export function Flashcards({ user }: { user: User }) {
                       STEP 01 · SUBJECT CLASSIFICATION
                     </span>
                     <h2 className="font-heading text-lg font-black text-[#141413] dark:text-[#FAF8EC]">
-                      Choose RBI Grade B Subject
+                      Choose {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Subject
                     </h2>
                   </div>
                   {selectedSubject && (
@@ -1423,7 +1448,7 @@ export function Flashcards({ user }: { user: User }) {
                     No Flashcard Decks Yet
                   </h3>
                   <p className="text-xs sm:text-sm text-[#66665E] dark:text-[#A3A399] mt-1 max-w-md mx-auto">
-                    Upload your first PDF or screenshot note to synthesize interactive flashcards organized by RBI Grade B subject.
+                    Upload your first PDF or screenshot note to synthesize interactive flashcards organized by {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} subject.
                   </p>
                 </div>
                 <button

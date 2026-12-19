@@ -145,20 +145,35 @@ function safeJsonParse(text: string): any {
   }
 }
 
-function getDifficultyDirective(difficulty: string, subjectSlug: string): string {
+function resolveTrackAndCanonicalSlug(rawSlug: string, rawTrack?: string): {
+  examTrack: 'grade-a' | 'grade-b';
+  canonicalSlug: string;
+} {
+  const s = String(rawSlug || 'general-awareness').trim().toLowerCase();
+  const isGradeA = rawTrack === 'grade-a' || s.startsWith('grade-a-');
+  const stripped = s.startsWith('grade-a-') ? s.slice('grade-a-'.length) : s;
+  const canonicalSlug = stripped === 'ga' ? 'general-awareness' : stripped;
+  return {
+    examTrack: isGradeA ? 'grade-a' : 'grade-b',
+    canonicalSlug
+  };
+}
+
+function getDifficultyDirective(difficulty: string, subjectSlug: string, examTrack: 'grade-a' | 'grade-b' = 'grade-b'): string {
   const normalized = (difficulty || 'Hard').toLowerCase();
+  const examLabel = examTrack === 'grade-a' ? 'RBI GRADE A (GENERAL)' : 'RBI GRADE B';
 
   if (normalized === 'easy') {
     return `
-DIFFICULTY CALIBRATION — FOUNDATIONAL RBI GRADE B:
+DIFFICULTY CALIBRATION — FOUNDATIONAL ${examLabel}:
 - Focus on clear conceptual verification and core statutory rules without ambiguous trick phrasing.
 - Still maintain strict 5-option RBI formatting and accurate explanations.`;
   }
 
   if (normalized === 'moderate') {
     return `
-DIFFICULTY CALIBRATION — OFFICIAL RBI GRADE B STANDARD:
-- Match standard RBI Grade B Phase I & Phase II exam complexity: multi-concept MCQs, 2-step numericals, standard 2-variable puzzles, and realistic near-miss distractors.
+DIFFICULTY CALIBRATION — OFFICIAL ${examLabel} STANDARD:
+- Match standard ${examLabel} ${examTrack === 'grade-a' ? 'Paper 1 & Paper 2' : 'Phase I & Phase II'} exam complexity: multi-concept MCQs, 2-step numericals, standard 2-variable puzzles, and realistic near-miss distractors.
 - Avoid trivial direct-definition questions.`;
   }
 
@@ -184,7 +199,7 @@ DIFFICULTY CALIBRATION — OFFICIAL RBI GRADE B STANDARD:
   * Para-Jumbles & Fillers: 6-sentence coherent academic/financial paragraph reconstruction and triple-blank / double-sentence contextual fillers using high-register C2/economic vocabulary where multiple options share similar surface meanings.`;
   } else if (subjectSlug === 'general-awareness') {
     subjectExtremeSpecs = `
-- EXTREME GENERAL AWARENESS MANDATE (UPSC PRELIMS + RBI GRADE B PHASE 1 TOUGHEST SHIFT CALIBRE):
+- EXTREME GENERAL AWARENESS MANDATE (UPSC PRELIMS + ${examLabel} TOUGHEST SHIFT CALIBRE):
   * BANNED: Never ask trivial one-liner recall like "Where is the headquarters of..." or "What is the full form of...".
   * QUESTION FORMAT DIVERSITY (CRITICAL — DO NOT OVERUSE ONE PATTERN):
     Vary formats deliberately across every batch:
@@ -226,7 +241,9 @@ STRICT ANTI-SOFTBALL & OPTION DIVERSITY RULES:
 4. NEGATIVE & EXCEPTION TRAPS: Regularly test subtle regulatory exceptions, boundary conditions ("except", "incorrect", "necessary vs sufficient"), and multi-layer numerical traps.${subjectExtremeSpecs}`;
 }
 
-function buildSubjectPrompt(subjectSlug: string, subjectName: string, config: any, extractedText: string): string {
+function buildSubjectPrompt(rawSubjectSlug: string, subjectName: string, config: any, extractedText: string): string {
+  const { examTrack, canonicalSlug: subjectSlug } = resolveTrackAndCanonicalSlug(rawSubjectSlug, config?.examTrack);
+  const examLabel = examTrack === 'grade-a' ? 'RBI Grade A (General)' : 'RBI Grade B';
   const pyqCount = typeof config.pyqCount === 'number' ? config.pyqCount : 0;
   const totalMcqs = (config.mcqStatic || 0) + (config.mcqDynamic || 0) + pyqCount;
   const totalDescs = (config.descStatic || 0) + (config.descDynamic || 0);
@@ -243,20 +260,20 @@ function buildSubjectPrompt(subjectSlug: string, subjectName: string, config: an
     ? `\nBATCH MANDATE (STRICT COVERAGE): This batch MUST specifically focus on: ${config.batchFocus}. Do NOT drift into duplicate basic questions covered by other batches.`
     : '';
   const weightedMarksDirective = (typeof config.mcqTwoMarkCount === 'number' && config.mcqTwoMarkCount > 0)
-    ? `\nOFFICIAL RBI GRADE B PHASE 2 WEIGHTED MCQ MARKING:
+    ? `\nOFFICIAL ${examLabel.toUpperCase()} WEIGHTED MCQ MARKING:
   - Output EXACTLY ${config.mcqOneMarkCount || 0} concise MCQs with "maxMarks": 1.
   - Output EXACTLY ${config.mcqTwoMarkCount} deeper analytical / multi-statement / numerical / case-based MCQs with "maxMarks": 2.`
     : '';
   const examMode = config.mode || 'Sectional';
   const difficulty = config.difficulty || 'Hard';
-  const difficultyDirective = getDifficultyDirective(difficulty, subjectSlug);
+  const difficultyDirective = getDifficultyDirective(difficulty, subjectSlug, examTrack);
 
   let subjectSpecificRules = '';
   let jsonSchemaExample = '';
 
   if (subjectSlug === 'reasoning') {
     subjectSpecificRules = `
-SUBJECT-SPECIFIC MANDATE (REASONING APTITUDE - RBI GRADE B PHASE 1):
+SUBJECT-SPECIFIC MANDATE (REASONING APTITUDE - ${examLabel.toUpperCase()}):
 CRITICAL RULE: ABSOLUTELY ZERO GENERAL KNOWLEDGE, CURRENT AFFAIRS, BANKING LAWS, OR CIRCULARS.
 This is a pure examination of high-difficulty logical deduction, puzzles, and analytical reasoning as conducted by IBPS for RBI Grade B Officers (60 Marks / 45 Minutes benchmark).
 
@@ -768,6 +785,73 @@ DESCRIPTIVE QUESTIONS:
     }
   ]
 }`;
+  } else if (subjectSlug === 'english-writing' && examTrack === 'grade-a') {
+    subjectSpecificRules = `
+SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE A PAPER 2):
+30-mark official descriptive keyboard-typed examination (45 minutes) consisting of EXACTLY 3 tasks totaling 30 marks:
+1. QUESTION 1 — ESSAY 1 (maxMarks: 10, wordLimit: 325, sourceTag: "Static"):
+   - Authoritative essay topic on Banking, Indian Economy, or Financial Inclusion (~300–350 words).
+   - Set "maxMarks": 10 and "wordLimit": 325.
+2. QUESTION 2 — ESSAY 2 (maxMarks: 10, wordLimit: 325, sourceTag: "Static"):
+   - Authoritative essay topic on Social Issues, Governance, Sustainability, or Technology (~300–350 words).
+   - Set "maxMarks": 10 and "wordLimit": 325.
+3. QUESTION 3 — PRÉCIS WRITING (maxMarks: 10, wordLimit: 120, sourceTag: "Dynamic"):
+   - Inside "text", you MUST include a COMPLETE, cohesive ~340–380 word formal economic/policy passage right inside the prompt followed by instructions to write a précis in ~120 words (~1/3 length) with an apt title.
+   - Set "maxMarks": 10 and "wordLimit": 120.
+CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with a complete embedded source passage for the Précis.`;
+
+    jsonSchemaExample = `{
+  "questions": [
+    {
+      "type": "Descriptive",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "Paper 2 · Essay 1 (10 Marks)",
+      "text": "Write a well-structured essay of approximately 300–350 words on:\\n\\n'Role of Digital Public Infrastructure in Advancing Financial Inclusion in Rural India.'",
+      "maxMarks": 10,
+      "wordLimit": 325,
+      "markingScheme": {
+        "Content & Relevance": 3.5,
+        "Structure & Coherence": 2.5,
+        "Grammar & Formal Register": 2.5,
+        "Introduction & Conclusion": 1.5
+      },
+      "modelAnswer": "### Digital Public Infrastructure and Rural Financial Inclusion\\n\\nDigital Public Infrastructure (DPI) encompassing Aadhaar, UPI, and Account Aggregator..."
+    },
+    {
+      "type": "Descriptive",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "Paper 2 · Essay 2 (10 Marks)",
+      "text": "Write a well-structured essay of approximately 300–350 words on:\\n\\n'Balancing Artificial Intelligence Adoption with Data Privacy and Employment Resilience.'",
+      "maxMarks": 10,
+      "wordLimit": 325,
+      "markingScheme": {
+        "Content & Relevance": 3.5,
+        "Structure & Coherence": 2.5,
+        "Grammar & Formal Register": 2.5,
+        "Introduction & Conclusion": 1.5
+      },
+      "modelAnswer": "### Responsible AI Adoption for Resilient Growth\\n\\nArtificial intelligence is reshaping productivity across services, finance, and public governance..."
+    },
+    {
+      "type": "Descriptive",
+      "sourceTag": "Dynamic",
+      "isPyq": false,
+      "topic": "Paper 2 · Précis Writing (10 Marks)",
+      "text": "Write a précis of the following passage in approximately 120 words (about one-third of its original length) and give it a suitable title:\\n\\n[Full 360-word formal economic/policy passage here...]",
+      "maxMarks": 10,
+      "wordLimit": 120,
+      "markingScheme": {
+        "Accuracy & Core Idea Retention": 3.5,
+        "Brevity & Word-Limit Adherence (~120w)": 2.5,
+        "Apt Title & Paraphrasing": 2.0,
+        "Grammatical Clarity": 2.0
+      },
+      "modelAnswer": "Title: Building Resilient Supply Chains Through Domestic Capacity\\n\\n[Concise 120-word précis summarizing core points in original phrasing...]"
+    }
+  ]
+}`;
   } else if (subjectSlug === 'english-writing') {
     subjectSpecificRules = `
 SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE B PHASE 2 PAPER II):
@@ -790,7 +874,7 @@ CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with complete embedded pas
       "sourceTag": "Static",
       "isPyq": false,
       "topic": "Paper II · Essay Writing (40 Marks)",
-      "text": "Write an analytical essay of approximately 400 words on:\\n\\n'Central Bank Digital Currencies (CBDCs):Balancing Financial Inclusion Imperatives with Commercial Bank Disintermediation Risks.'",
+      "text": "Write an analytical essay of approximately 400 words on:\\n\\n'Central Bank Digital Currencies (CBDCs): Balancing Financial Inclusion Imperatives with Commercial Bank Disintermediation Risks.'",
       "maxMarks": 40,
       "wordLimit": 400,
       "markingScheme": {
@@ -899,10 +983,11 @@ ${jsonSchemaExample}`;
 app.post('/api/generate-questions', async (req, res) => {
   try {
     const { extractedText, config } = req.body;
-    const subjectSlug = config?.subjectSlug || 'general-awareness';
+    const rawSlug = config?.subjectSlug || 'general-awareness';
+    const { examTrack, canonicalSlug: subjectSlug } = resolveTrackAndCanonicalSlug(rawSlug, config?.examTrack);
     const subjectName = config?.subject || 'General Banking & Economic Awareness';
 
-    const prompt = buildSubjectPrompt(subjectSlug, subjectName, config, extractedText);
+    const prompt = buildSubjectPrompt(rawSlug, subjectName, { ...config, examTrack }, extractedText);
 
     const rawJson = await callGeminiWithRetry(prompt);
     const parsed = safeJsonParse(rawJson);
@@ -1127,7 +1212,7 @@ app.post('/api/generate-questions', async (req, res) => {
           type: 'MCQ' as const,
           sourceTag,
           isPyq: Boolean(q.isPyq),
-          pyqYear: q.pyqYear || (q.isPyq ? 'RBI Grade B' : undefined),
+          pyqYear: q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined),
           topic: fallbackTopic,
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1166,7 +1251,7 @@ app.post('/api/generate-questions', async (req, res) => {
           type: 'Descriptive' as const,
           sourceTag,
           isPyq: Boolean(q.isPyq),
-          pyqYear: q.pyqYear || (q.isPyq ? 'RBI Grade B' : undefined),
+          pyqYear: q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined),
           topic: q.topic || config.targetTopic || (sourceTag === 'Dynamic' ? 'Macroeconomic Policy & Structural Reforms' : 'Monetary Policy & Financial Architecture'),
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1229,10 +1314,19 @@ app.post('/api/evaluate-descriptive', async (req, res) => {
       ? question.markingScheme
       : defaultScheme;
 
-    const isEnglishWriting = question?.subjectSlug === 'english-writing' || question?.sectionId === 'sub_english_writing' || maxMarks >= 30;
+    const isGradeA = question?.examTrack === 'grade-a' || String(question?.subjectSlug || '').startsWith('grade-a-');
+    const isEnglishWriting =
+      question?.subjectSlug === 'english-writing' ||
+      question?.subjectSlug === 'grade-a-english-writing' ||
+      question?.sectionId === 'sub_english_writing' ||
+      question?.sectionId === 'sub_ga_english_writing' ||
+      maxMarks >= 30;
 
     const evaluatorPersona = isEnglishWriting
-      ? `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension).
+      ? isGradeA
+        ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills — 2 Essays × 10 Marks + 1 Précis × 10 Marks).
+Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~300–350w for Essay, ~1/3 length with apt title for Précis).`
+        : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension).
 Evaluate the candidate's written submission on editorial coherence, formal register, structural flow, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~400w for Essay, ~170w for Précis with title, concise answers for RC). Do NOT penalize an English Précis or RC for omitting RBI statutory sections unless relevant to the source text.`
       : `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B (Phase II) Examination for Economic & Social Issues (ESI) and Finance & Management (FM).
 Evaluate the candidate's descriptive answer with the highest standards of central banking rigor, analytical depth, statutory grounding, and institutional accuracy.
@@ -1405,7 +1499,12 @@ app.post('/api/generate-overall-feedback', async (req, res) => {
       })
     };
 
-    const prompt = `You are a senior RBI Grade B exam coach. 
+    const isGradeAFeedback =
+      test?.examTrack === 'grade-a' ||
+      String(test?.subjectSlug || '').startsWith('grade-a-');
+    const examTrackTitle = isGradeAFeedback ? 'RBI Grade A (General)' : 'RBI Grade B';
+
+    const prompt = `You are a senior ${examTrackTitle} exam coach. 
 Based on the student's mock exam performance summary below, provide an overall feedback report.
 Focus on identifying clear patterns across sections/papers, Static vs Dynamic performance, and descriptive execution.
 
@@ -1593,8 +1692,10 @@ app.post('/api/generate-flashcards', flashcardUpload.array('files', 8), async (r
   const startedMs = Date.now();
   try {
     const files: Express.Multer.File[] = Array.isArray(req.files) ? req.files : [];
-    const subjectName = String(req.body.subjectName || 'RBI Grade B General').trim().slice(0, 140);
-    const subjectSlug = String(req.body.subjectSlug || 'general-awareness').trim().slice(0, 80);
+    const examTrack = req.body.examTrack === 'grade-a' || String(req.body.subjectSlug || '').startsWith('grade-a-') ? 'grade-a' : 'grade-b';
+    const examTrackLabel = examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B';
+    const subjectName = String(req.body.subjectName || `${examTrackLabel} General`).trim().slice(0, 140);
+    const subjectSlug = String(req.body.subjectSlug || (examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness')).trim().slice(0, 80);
     const topicHint = String(req.body.topic || '').trim().slice(0, 200);
     const extraNotesText = String(req.body.extraNotesText || '').trim().slice(0, 28000);
     const requestedCount = Math.min(24, Math.max(6, parseInt(String(req.body.cardCount || '12'), 10) || 12));
@@ -1673,7 +1774,7 @@ app.post('/api/generate-flashcards', flashcardUpload.array('files', 8), async (r
     const combinedTextNotes = textChunks.join('\n\n---\n\n').slice(0, 26000);
 
     // Compact prompt + compact JSON keys cut generation latency by ~50% while keeping exam-grade rigor
-    const prompt = `Extract ${requestedCount} sharp RBI Grade B active-recall flashcards strictly from the attached notes/images/PDFs.
+    const prompt = `Extract ${requestedCount} sharp ${examTrackLabel} active-recall flashcards strictly from the attached notes/images/PDFs.
 Subject: ${subjectName} (${subjectSlug}) | Difficulty: ${difficulty}${topicHint ? ` | Focus: ${topicHint}` : ''}
 ${combinedTextNotes ? `\nNotes:\n${combinedTextNotes}\n` : ''}
 Rules:

@@ -15,6 +15,7 @@ import {
   sanitizeForFirestore,
   isSyncDocument,
   isFlashcardRecordDocument,
+  normalizeExamTrack,
   OperationType,
   buildFirestoreErrorInfo
 } from './firestore';
@@ -83,6 +84,7 @@ function normalizeDeckFromDoc(docId: string, raw: Record<string, any>): Flashcar
     subjectId: String(raw.subjectId || raw.subjectSlug || 'general-awareness'),
     subjectSlug: String(raw.subjectSlug || 'general-awareness'),
     subjectName: String(raw.subjectName || 'General Awareness'),
+    examTrack: raw.examTrack === 'grade-a' || String(raw.subjectSlug || '').startsWith('grade-a-') ? 'grade-a' : 'grade-b',
     title: String(raw.title || 'Flashcard Study Deck'),
     topic: String(raw.topic || raw.subjectName || 'General'),
     sourceFileNames: Array.isArray(raw.sourceFileNames) ? raw.sourceFileNames : ['Study Notes'],
@@ -113,6 +115,7 @@ function normalizeSessionFromDoc(docId: string, raw: Record<string, any>): Flash
     subjectId: String(raw.subjectId || raw.subjectSlug || 'general-awareness'),
     subjectSlug: String(raw.subjectSlug || 'general-awareness'),
     subjectName: String(raw.subjectName || 'General Awareness'),
+    examTrack: raw.examTrack === 'grade-a' || String(raw.subjectSlug || '').startsWith('grade-a-') ? 'grade-a' : 'grade-b',
     topic: String(raw.topic || raw.subjectName || 'General'),
     mode: raw.mode === 'weak-drill' ? 'weak-drill' : 'full',
     startedAt: Number(raw.startedAt || raw.completedAt || Date.now()),
@@ -137,6 +140,7 @@ function buildSafeDeckPayload(deck: FlashcardDeck) {
     subjectId: (deck.subjectId || deck.subjectSlug || 'general-awareness').slice(0, 120),
     subjectSlug: (deck.subjectSlug || 'general-awareness').slice(0, 120),
     subjectName: (deck.subjectName || 'General Awareness').slice(0, 150),
+    examTrack: normalizeExamTrack(deck.examTrack || (deck.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b')),
     title: (deck.title || 'Flashcard Study Deck').slice(0, 220),
     topic: (deck.topic || deck.subjectName || 'General').slice(0, 220),
     sourceFileNames: (deck.sourceFileNames?.length ? deck.sourceFileNames : ['Study Notes']).slice(0, 20),
@@ -163,6 +167,7 @@ function buildSafeSessionPayload(session: FlashcardSession) {
     subjectId: (session.subjectId || session.subjectSlug || 'general-awareness').slice(0, 120),
     subjectSlug: (session.subjectSlug || 'general-awareness').slice(0, 120),
     subjectName: (session.subjectName || 'General Awareness').slice(0, 150),
+    examTrack: normalizeExamTrack(session.examTrack || (session.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b')),
     topic: (session.topic || session.subjectName || 'General').slice(0, 220),
     mode: session.mode === 'weak-drill' ? 'weak-drill' : 'full',
     startedAt,
@@ -385,6 +390,7 @@ export function subscribeFlashcardData(
       const nextFresh = Math.max(d.lastStudiedAt || 0, d.createdAt || 0);
       mergedDecks.set(d.id, {
         ...(nextFresh >= prevFresh ? d : prev),
+        examTrack: prev.examTrack === 'grade-a' || d.examTrack === 'grade-a' ? 'grade-a' : 'grade-b',
         bestEfficiency: Math.max(prev.bestEfficiency || 0, d.bestEfficiency || 0),
         totalSessions: Math.max(prev.totalSessions || 0, d.totalSessions || 0),
         lastStudiedAt:
@@ -403,7 +409,12 @@ export function subscribeFlashcardData(
     const mergedSessions = new Map<string, FlashcardSession>();
     primarySessionsMap.forEach((s) => mergedSessions.set(s.id, s));
     mirrorSessionsMap.forEach((s) => {
-      if (!mergedSessions.has(s.id)) mergedSessions.set(s.id, s);
+      const prev = mergedSessions.get(s.id);
+      if (!prev) {
+        mergedSessions.set(s.id, s);
+      } else if (s.examTrack === 'grade-a' && prev.examTrack !== 'grade-a') {
+        mergedSessions.set(s.id, { ...prev, examTrack: 'grade-a' });
+      }
     });
 
     const sessionList = Array.from(mergedSessions.values()).sort(

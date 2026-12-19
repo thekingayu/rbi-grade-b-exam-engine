@@ -16,7 +16,7 @@ import {
 
 export function MistakeNotebook({ user: _user }: { user: User }) {
   const navigate = useNavigate();
-  const { subjects, mistakes, updateMistakeBox, deleteMistake } = useSubject();
+  const { subjects, mistakes, updateMistakeBox, deleteMistake, examTrack } = useSubject();
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>('all');
   const [selectedBoxFilter, setSelectedBoxFilter] = useState<number | 'all'>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export function MistakeNotebook({ user: _user }: { user: User }) {
   });
 
   const handleLaunchRetry = (subjectSlug?: string) => {
-    const slug = subjectSlug || (selectedSubjectFilter !== 'all' ? selectedSubjectFilter : 'general-awareness');
+    const slug = subjectSlug || (selectedSubjectFilter !== 'all' ? selectedSubjectFilter : (examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness'));
     navigate(`/new?subject=${slug}&retryMistakes=true`);
   };
 

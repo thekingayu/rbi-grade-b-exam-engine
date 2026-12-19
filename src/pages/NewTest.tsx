@@ -14,7 +14,8 @@ import { useSubject } from '../context/SubjectContext';
 import { Subject, ExamMode, ExamSectionMeta, Question } from '../types';
 import {
   FULL_PHASE_BLUEPRINTS,
-  FullPhaseBlueprint
+  FullPhaseBlueprint,
+  FullPhaseBlueprintKey
 } from '../data/fullPhaseBlueprints';
 import { SubjectIcon } from '../components/dashboard/SubjectIcon';
 import { Glass3DCard } from '../components/ui/Glass3DCard';
@@ -46,13 +47,20 @@ const getShortFileName = (name: string, max = 20) => {
 export function NewTest({ user }: { user: User }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { subjects, notes, mistakes } = useSubject();
+  const { subjects, notes, mistakes, examTrack, setExamTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
 
-  // Full-Length Phase 1 / Phase 2 Mock Mode ('phase1' | 'phase2' | null)
-  const [fullPhaseKey, setFullPhaseKey] = useState<'phase1' | 'phase2' | null>(() => {
+  const isValidFullMockKey = (val: string | null): val is FullPhaseBlueprintKey =>
+    val === 'phase1' ||
+    val === 'phase2' ||
+    val === 'gradeAPaper1' ||
+    val === 'gradeAPaper2' ||
+    val === 'gradeAComplete';
+
+  // Full-Length Mock Mode
+  const [fullPhaseKey, setFullPhaseKey] = useState<FullPhaseBlueprintKey | null>(() => {
     const param = searchParams.get('fullMock');
-    if (param === 'phase1' || param === 'phase2') return param;
-    return null;
+    return isValidFullMockKey(param) ? param : null;
   });
   const [fullPhaseConfig, setFullPhaseConfig] = useState({
     difficulty: 'Hard' as 'Easy' | 'Moderate' | 'Hard',
@@ -61,13 +69,27 @@ export function NewTest({ user }: { user: User }) {
     customFocus: ''
   });
 
-  // Sync URL query param ?fullMock=phase1|phase2 if user navigates directly from Dashboard
+  // Sync URL query param ?fullMock=... and track alignment
   useEffect(() => {
     const param = searchParams.get('fullMock');
-    if (param === 'phase1' || param === 'phase2') {
+    if (isValidFullMockKey(param)) {
+      const bpTrack = FULL_PHASE_BLUEPRINTS[param].examTrack || 'grade-b';
+      if (bpTrack !== examTrack) {
+        setExamTrack(bpTrack);
+      }
       setFullPhaseKey(param);
     }
-  }, [searchParams]);
+  }, [searchParams, examTrack, setExamTrack]);
+
+  // Clear mismatched fullPhaseKey if user switches tracks via header pill
+  useEffect(() => {
+    if (fullPhaseKey) {
+      const bpTrack = FULL_PHASE_BLUEPRINTS[fullPhaseKey].examTrack || 'grade-b';
+      if (bpTrack !== examTrack) {
+        setFullPhaseKey(null);
+      }
+    }
+  }, [examTrack, fullPhaseKey]);
 
   // Wizard step: 1 = Choose Subject, 2 = Choose Source / Upload Notes, 3 = Configure & Launch
   const [step, setStep] = useState<number>(() => {
@@ -85,6 +107,18 @@ export function NewTest({ user }: { user: User }) {
     }
     return subjects[0];
   });
+
+  // Keep selectedSubject synchronized whenever active track changes
+  useEffect(() => {
+    if (!subjects.some(s => s.id === selectedSubject.id)) {
+      const fallback = subjects[0];
+      if (fallback) {
+        setSelectedSubject(fallback);
+        setSelectedTopic(fallback.syllabusTopics[0] || 'General Theory');
+        setStep(1);
+      }
+    }
+  }, [subjects, selectedSubject.id]);
 
   // Step 1 Search & Filter
   const [subjectSearch, setSubjectSearch] = useState('');
@@ -362,11 +396,11 @@ export function NewTest({ user }: { user: User }) {
         combinedText = `Curriculum based on past student mistakes in ${selectedSubject.name}:\n\n${mistakeTexts}`;
       } else {
         // Topic only
-        combinedText = `Focus examination curriculum for RBI Grade B Subject: ${selectedSubject.name}, Topic: ${selectedTopic}.\nInclude key statutory rules, regulatory frameworks, empirical developments, and analytical problems.`;
+        combinedText = `Focus examination curriculum for ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Subject: ${selectedSubject.name}, Topic: ${selectedTopic}.\nInclude key statutory rules, regulatory frameworks, empirical developments, and analytical problems.`;
       }
 
       if (abortController.signal.aborted) return;
-      const finalExtractedText = combinedText.trim() || `RBI Grade B Subject Examination for ${selectedSubject.name}.`;
+      const finalExtractedText = combinedText.trim() || `${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Subject Examination for ${selectedSubject.name}.`;
 
       setLoadingMessage("Generating custom exam questions...");
 
@@ -380,6 +414,7 @@ export function NewTest({ user }: { user: User }) {
           extractedText: finalExtractedText,
           config: {
             ...config,
+            examTrack,
             subject: selectedSubject.name,
             subjectSlug: selectedSubject.slug,
             mode: examMode,
@@ -406,7 +441,7 @@ export function NewTest({ user }: { user: User }) {
         topic: q.topic || selectedTopic || selectedSubject.syllabusTopics[0] || 'Core',
         difficulty: config.difficulty || 'Moderate',
         isPyq: Boolean(q.isPyq),
-        pyqYear: q.pyqYear ? String(q.pyqYear) : (q.isPyq ? 'RBI Grade B' : null),
+        pyqYear: q.pyqYear ? String(q.pyqYear) : (q.isPyq ? (isGradeA ? 'RBI Grade A' : 'RBI Grade B') : null),
         maxMarks: q.type === 'MCQ' ? 1 : (Number(q.maxMarks) || 15)
       }));
 
@@ -415,6 +450,7 @@ export function NewTest({ user }: { user: User }) {
       // Deeply sanitize test payload to ensure ZERO undefined values reach Firestore addDoc
       const testPayload = sanitizeForFirestore({
         userId: user.uid,
+        examTrack,
         createdAt: Date.now(),
         status: 'setup',
         subjectId: selectedSubject.id,
@@ -455,17 +491,38 @@ export function NewTest({ user }: { user: User }) {
     setUploading(true);
     setSynthesisPercent(4);
     setLoadingMessage(`Initializing ${blueprint.phase} Full-Length Blueprint...`);
+    const blueprintTrack = blueprint.examTrack || 'grade-b';
+    const trackDisplayName = blueprintTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B';
+    const resolvedNegMarks =
+      blueprint.negativeMarking !== undefined ? blueprint.negativeMarking : 0.25;
+    const blueprintMode: ExamMode =
+      blueprint.key === 'phase1'
+        ? 'Full Phase 1 Mock'
+        : blueprint.key === 'phase2'
+          ? 'Full Phase 2 Mock'
+          : blueprint.key === 'gradeAPaper1'
+            ? 'Full Paper 1 Mock'
+            : blueprint.key === 'gradeAPaper2'
+              ? 'Full Paper 2 Mock'
+              : 'Complete Grade A CBT';
+
     setLoadingDetail(
       blueprint.key === 'phase1'
         ? 'Preparing 4 Preliminary sections totaling 200 questions & 200 marks'
-        : 'Preparing all 3 Mains papers (ESI, English Writing, FM) totaling 300 marks'
+        : blueprint.key === 'phase2'
+          ? 'Preparing all 3 Mains papers (ESI, English Writing, FM) totaling 300 marks'
+          : blueprint.key === 'gradeAPaper1'
+            ? 'Preparing 4 Objective CBT sections totaling 170 questions & 170 marks (-0.33)'
+            : blueprint.key === 'gradeAPaper2'
+              ? 'Preparing Paper 2 Descriptive English Writing (2 Essays + 1 Précis = 30 marks)'
+              : 'Preparing Complete RBI Grade A CBT (Paper 1 + Paper 2 = 200 marks)'
     );
 
     try {
       const customNote = fullPhaseConfig.customFocus.trim();
       const baseContext = customNote
-        ? `Complete Official RBI Grade B ${blueprint.phase} Examination Simulation.\nPRIORITY CANDIDATE EMPHASIS:\n${customNote}`
-        : `Complete Official RBI Grade B ${blueprint.phase} Examination Simulation adhering strictly to latest RBI circulars, statutory banking frameworks, Union Budget 2025-26, Economic Survey, and authentic PYQ archetypes.`;
+        ? `Complete Official ${trackDisplayName} ${blueprint.phase} Examination Simulation.\nPRIORITY CANDIDATE EMPHASIS:\n${customNote}`
+        : `Complete Official ${trackDisplayName} ${blueprint.phase} Examination Simulation adhering strictly to latest RBI circulars, statutory banking frameworks, Union Budget 2025-26, Economic Survey, and authentic PYQ archetypes.`;
 
       const batchJobs: Array<{
         section: FullPhaseBlueprint['sections'][number];
@@ -512,9 +569,10 @@ export function NewTest({ user }: { user: User }) {
             body: JSON.stringify({
               extractedText: `${baseContext}\nSection: ${section.name}\nScope: ${batch.batchFocus}`,
               config: {
+                examTrack: blueprintTrack,
                 subject: section.name,
                 subjectSlug: section.slug,
-                mode: blueprint.key === 'phase1' ? 'Full Mock' : 'Full Mock',
+                mode: 'Full Mock',
                 difficulty: fullPhaseConfig.difficulty,
                 mcqStatic,
                 mcqDynamic,
@@ -574,10 +632,10 @@ export function NewTest({ user }: { user: User }) {
           topic: q.topic || section.name,
           difficulty: fullPhaseConfig.difficulty,
           isPyq: Boolean(q.isPyq),
-          pyqYear: q.pyqYear ? String(q.pyqYear) : (q.isPyq ? 'RBI Grade B' : undefined),
+          pyqYear: q.pyqYear ? String(q.pyqYear) : (q.isPyq ? trackDisplayName : undefined),
           maxMarks: q.type === 'MCQ'
             ? (Number(q.maxMarks) === 2 ? 2 : 1)
-            : (Number(q.maxMarks) || 15)
+            : (Number(q.maxMarks) || (blueprintTrack === 'grade-a' ? 10 : 15))
         }));
       };
 
@@ -651,12 +709,13 @@ export function NewTest({ user }: { user: User }) {
       const durationSeconds = blueprint.totalDurationMinutes * 60;
       const testPayload = sanitizeForFirestore({
         userId: user.uid,
+        examTrack: blueprintTrack,
         createdAt: Date.now(),
         status: 'setup',
         subjectId: blueprint.id,
         subjectSlug: blueprint.slug,
         subjectName: blueprint.title,
-        mode: blueprint.key === 'phase1' ? 'Full Phase 1 Mock' : 'Full Phase 2 Mock',
+        mode: blueprintMode,
         targetTopic: `Complete ${blueprint.phase} Syllabus`,
         isFullPhaseExam: true,
         phaseExamType: blueprint.phase,
@@ -668,16 +727,16 @@ export function NewTest({ user }: { user: User }) {
           descStatic: finalQuestions.filter(q => q.type === 'Descriptive' && q.sourceTag === 'Static').length,
           descDynamic: finalQuestions.filter(q => q.type === 'Descriptive' && q.sourceTag === 'Dynamic').length,
           pyqCount: finalQuestions.filter(q => q.isPyq).length,
-          mode: blueprint.key === 'phase1' ? 'Full Phase 1 Mock' : 'Full Phase 2 Mock',
+          mode: blueprintMode,
           targetTopic: `Complete ${blueprint.phase} Official Simulation`,
           difficulty: fullPhaseConfig.difficulty,
           timerEnabled: true,
-          negativeMarkingEnabled: fullPhaseConfig.negativeMarkingEnabled
+          negativeMarkingEnabled: resolvedNegMarks > 0 ? fullPhaseConfig.negativeMarkingEnabled : false
         },
         sourceNoteFileRefs: [],
         extractedNotesText: baseContext.substring(0, 4000),
         durationSeconds,
-        negativeMarks: fullPhaseConfig.negativeMarkingEnabled ? 0.25 : 0,
+        negativeMarks: resolvedNegMarks > 0 && fullPhaseConfig.negativeMarkingEnabled ? resolvedNegMarks : 0,
         questions: finalQuestions
       });
 
@@ -817,7 +876,7 @@ export function NewTest({ user }: { user: User }) {
               </span>
             </div>
 
-            <div className={`grid grid-cols-1 gap-3 ${activeBlueprint.sections.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+            <div className={`grid grid-cols-1 gap-3 ${activeBlueprint.sections.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : activeBlueprint.sections.length === 1 ? 'md:grid-cols-1' : 'md:grid-cols-3'}`}>
               {activeBlueprint.sections.map((sec, idx) => (
                 <div
                   key={sec.id}
@@ -888,9 +947,9 @@ export function NewTest({ user }: { user: User }) {
               </div>
               <p className="text-[10px] leading-snug text-[#66665E] dark:text-[#A3A399]">
                 {fullPhaseConfig.difficulty === 'Hard'
-                  ? 'Maximum RBI Grade B shift calibre · dense puzzles, pair-counting GA & chained FM/ESI numericals.'
+                  ? `Maximum ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} shift calibre · dense puzzles, trap statements & deep analytical rigor.`
                   : fullPhaseConfig.difficulty === 'Moderate'
-                    ? 'Standard official RBI Grade B difficulty across all sections.'
+                    ? `Standard official ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} difficulty across all sections.`
                     : 'Foundational speed & conceptual build-up mock.'}
               </p>
             </div>
@@ -951,7 +1010,11 @@ export function NewTest({ user }: { user: User }) {
                 />
               </div>
               <div className="text-[10px] font-mono font-bold text-[#0D47FF] dark:text-[#ECD5FF] pt-2 border-t border-[#E5E1CE] dark:border-[#2E2E2A]">
-                {fullPhaseConfig.negativeMarkingEnabled ? 'ACTIVE (-25% Penalty on Wrong MCQs)' : 'PRACTICE MODE (0 Negative Marks)'}
+                {(activeBlueprint.negativeMarking ?? 0.25) === 0
+                  ? 'NO NEGATIVE MARKING (Descriptive Paper)'
+                  : fullPhaseConfig.negativeMarkingEnabled
+                    ? `ACTIVE (-${activeBlueprint.negativeMarking ?? 0.25} Penalty on Wrong MCQs)`
+                    : 'PRACTICE MODE (0 Negative Marks)'}
               </div>
             </div>
           </div>
@@ -981,7 +1044,7 @@ export function NewTest({ user }: { user: User }) {
                   {activeBlueprint.title}
                 </h3>
                 <p className="text-xs text-[#A3A399] mt-0.5">
-                  {activeBlueprint.sections.length} {activeBlueprint.key === 'phase1' ? 'Timed Sections' : 'Complete Papers'} · {fullPhaseConfig.sectionalTimingEnabled ? 'Sectional Auto-Advance Clock' : 'Flexible Unified Clock'} · {fullPhaseConfig.difficulty} Standard
+                  {activeBlueprint.sections.length} {activeBlueprint.sections.length === 1 ? 'Descriptive Paper' : activeBlueprint.key === 'phase1' || activeBlueprint.key === 'gradeAPaper1' ? 'Timed Sections' : 'Complete Papers'} · {fullPhaseConfig.sectionalTimingEnabled ? 'Sectional Auto-Advance Clock' : 'Flexible Unified Clock'} · {fullPhaseConfig.difficulty} Standard
                 </p>
               </div>
 
@@ -1050,13 +1113,13 @@ export function NewTest({ user }: { user: User }) {
           transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           className="space-y-6"
         >
-          {/* Featured Full-Length Official RBI Grade B Mock Exams */}
+          {/* Featured Full-Length Official Mock Exams */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#0D47FF] dark:text-[#ECD5FF]" />
                 <h2 className="font-heading font-extrabold text-base sm:text-lg text-[#141413] dark:text-[#FAF8EC]">
-                  Full-Length Official RBI Grade B Mock Simulations
+                  {isGradeA ? 'Full-Length Official RBI Grade A Mock Simulations' : 'Full-Length Official RBI Grade B Mock Simulations'}
                 </h2>
               </div>
               <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md bg-[#FFD426] text-[#141413] border border-[#141413]">
@@ -1064,16 +1127,19 @@ export function NewTest({ user }: { user: User }) {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {(['phase1', 'phase2'] as const).map(key => {
+            <div className={`grid grid-cols-1 gap-5 ${isGradeA ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+              {(isGradeA
+                ? (['gradeAPaper1', 'gradeAPaper2', 'gradeAComplete'] as const)
+                : (['phase1', 'phase2'] as const)
+              ).map(key => {
                 const bp = FULL_PHASE_BLUEPRINTS[key];
-                const isPhase1 = key === 'phase1';
+                const isFirst = key === 'phase1' || key === 'gradeAPaper1';
                 return (
                   <Glass3DCard
                     key={bp.id}
                     accentColor={bp.accentColor}
-                    secondaryAccentColor={isPhase1 ? '#0D9488' : '#4F46E5'}
-                    logoIcon={isPhase1 ? <Compass className="w-5 h-5" /> : <Award className="w-5 h-5" />}
+                    secondaryAccentColor={isFirst ? '#0D9488' : '#4F46E5'}
+                    logoIcon={isFirst ? <Compass className="w-5 h-5" /> : <Award className="w-5 h-5" />}
                     kicker={`${bp.phase} · ${bp.totalMarks} Marks · ${bp.totalDurationMinutes} Mins`}
                     title={bp.title}
                     description={bp.subtitle}
@@ -1146,13 +1212,15 @@ export function NewTest({ user }: { user: User }) {
             </div>
           </div>
 
-          {/* Phase 1 Subjects */}
+          {/* Phase 1 / Paper 1 Subjects */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-heading font-extrabold text-base sm:text-lg text-[#141413] dark:text-[#FAF8EC]">
-                Phase 1 Preliminary Examinations
+                {isGradeA ? 'Paper 1 Objective CBT Sections' : 'Phase 1 Preliminary Examinations'}
               </h2>
-              <span className="font-mono text-[10px] font-bold uppercase text-[#66665E] dark:text-[#A3A399]">4 Subjects</span>
+              <span className="font-mono text-[10px] font-bold uppercase text-[#66665E] dark:text-[#A3A399]">
+                {phase1List.length} {isGradeA ? 'Sections' : 'Subjects'}
+              </span>
             </div>
             <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {phase1List.map(s => (
@@ -1171,15 +1239,17 @@ export function NewTest({ user }: { user: User }) {
             </MotionStaggerGrid>
           </div>
 
-          {/* Phase 2 Subjects */}
+          {/* Phase 2 / Paper 2 Subjects */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
               <h2 className="font-heading font-extrabold text-base sm:text-lg text-[#141413] dark:text-[#FAF8EC]">
-                Phase 2 Main Examinations
+                {isGradeA ? 'Paper 2 Descriptive Writing' : 'Phase 2 Main Examinations'}
               </h2>
-              <span className="font-mono text-[10px] font-bold uppercase text-[#66665E] dark:text-[#A3A399]">3 Papers</span>
+              <span className="font-mono text-[10px] font-bold uppercase text-[#66665E] dark:text-[#A3A399]">
+                {phase2List.length} {phase2List.length === 1 ? 'Paper' : 'Papers'}
+              </span>
             </div>
-            <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <MotionStaggerGrid className={`grid grid-cols-1 gap-4 ${phase2List.length === 1 ? 'md:grid-cols-1' : 'md:grid-cols-3'}`}>
               {phase2List.map(s => (
                 <MotionStaggerItem key={s.id}>
                   <SubjectPickerCard
@@ -1507,14 +1577,14 @@ export function NewTest({ user }: { user: User }) {
             </div>
           </div>
 
-          {/* Dual-Track RBI Grade B Blueprint Callout for GA, ESI, and FM */}
-          {['general-awareness', 'esi', 'fm'].includes(selectedSubject.slug) && (
+          {/* Dual-Track Blueprint Callout for GA, ESI, and FM */}
+          {['general-awareness', 'grade-a-ga', 'esi', 'fm'].includes(selectedSubject.slug) && (
             <div className="p-4 sm:p-5 rounded-2xl bg-[#ECD5FF]/35 dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#ECD5FF]/50 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF]/20 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#FFD426] border border-[#141413]" />
                   <h4 className="font-heading font-extrabold text-sm sm:text-base text-[#141413] dark:text-[#FAF8EC]">
-                    RBI Grade B Dual-Track Architecture: Static PYQs & Dynamic Recent Events
+                    {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Dual-Track Architecture: Static PYQs & Dynamic Recent Events
                   </h4>
                 </div>
                 <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-md bg-[#FFD426] text-[#141413] font-bold border border-[#141413]">
@@ -1782,7 +1852,7 @@ export function NewTest({ user }: { user: User }) {
                     Exact Previous Year Questions (PYQ)
                   </span>
                   <span className="text-[11px] sm:text-[10px] text-[#66665E] dark:text-[#A3A399] block sm:line-clamp-1">
-                    Authentic questions asked in official RBI Grade B matching syllabus / notes with exact past difficulty
+                    Authentic questions asked in official {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} matching syllabus / notes with exact past difficulty
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">

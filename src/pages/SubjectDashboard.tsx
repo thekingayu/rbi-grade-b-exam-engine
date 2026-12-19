@@ -17,7 +17,7 @@ import {
 } from 'recharts';
 import { format } from 'date-fns';
 import { calculateDaysRemaining } from '../utils/date';
-import { isSyncDocument } from '../utils/firestore';
+import { isSyncDocument, matchesExamTrack } from '../utils/firestore';
 import { createFreshReattemptTest } from '../utils/reattempt';
 import { FuturisticScreenLoader, FuturisticSpinner } from '../components/FuturisticLoader';
 import { motion } from 'motion/react';
@@ -32,7 +32,7 @@ import {
 export function SubjectDashboard({ user }: { user: User }) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { subjects, setActiveSubject, notes, addNote, deleteNote, mistakes, targetExamDate } = useSubject();
+  const { subjects, setActiveSubject, notes, addNote, deleteNote, mistakes, targetExamDate, examTrack } = useSubject();
   
   const daysRemaining = calculateDaysRemaining(targetExamDate);
   
@@ -81,9 +81,11 @@ export function SubjectDashboard({ user }: { user: User }) {
         })) as TestAttempt[];
 
       const scoped = allTests.filter(t => 
-        t.subjectId === currentSubject.id || 
-        t.subjectSlug === currentSubject.slug ||
-        (!t.subjectId && currentSubject.slug === 'uncategorized')
+        matchesExamTrack(t.examTrack, examTrack) && (
+          t.subjectId === currentSubject.id || 
+          t.subjectSlug === currentSubject.slug ||
+          (!t.subjectId && currentSubject.slug === 'uncategorized')
+        )
       );
       scoped.sort((a, b) => b.createdAt - a.createdAt);
       setTests(scoped);
@@ -94,7 +96,7 @@ export function SubjectDashboard({ user }: { user: User }) {
     });
 
     return () => unsubscribe();
-  }, [user.uid, currentSubject]);
+  }, [user.uid, currentSubject, examTrack]);
 
   const completed = tests.filter(t => t.status === 'completed');
   const reversedTests = [...completed].reverse();

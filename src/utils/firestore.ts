@@ -68,6 +68,14 @@ export function isSyncDocument(id: string, data: any): boolean {
   return isProfileSyncDocument(id, data) || isFlashcardRecordDocument(id, data);
 }
 
+export function normalizeExamTrack(value: unknown): 'grade-b' | 'grade-a' {
+  return value === 'grade-a' ? 'grade-a' : 'grade-b';
+}
+
+export function matchesExamTrack(recordTrack: unknown, activeTrack: 'grade-b' | 'grade-a'): boolean {
+  return normalizeExamTrack(recordTrack) === activeTrack;
+}
+
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',

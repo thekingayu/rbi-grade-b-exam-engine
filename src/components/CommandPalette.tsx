@@ -21,7 +21,8 @@ import { SPRING_BOUNCY, SPRING_SNAPPY } from './MotionPrimitives';
 
 export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const navigate = useNavigate();
-  const { subjects } = useSubject();
+  const { subjects, examTrack, setExamTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -59,6 +60,16 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   }, [isOpen]);
 
   const quickLinks = [
+    {
+      label: isGradeA ? 'Switch Track to RBI Grade B' : 'Switch Track to RBI Grade A',
+      action: () => {
+        setExamTrack(isGradeA ? 'grade-b' : 'grade-a');
+        navigate('/');
+        onClose();
+      },
+      icon: RotateCcw,
+      badge: isGradeA ? 'Grade B' : 'Grade A'
+    },
     { label: 'Officer Profile & Pass', path: '/profile', icon: UserIcon, badge: 'Profile' },
     { label: 'Command Center', path: '/', icon: Compass, badge: 'Home' },
     { label: 'Start New Exam Wizard', path: '/new', icon: Plus, badge: 'Exam' },
@@ -145,7 +156,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
                         whileHover={{ x: 4 }}
                         whileTap={{ scale: 0.97 }}
                         transition={SPRING_SNAPPY}
-                        onClick={() => handleSelect(item.path)}
+                        onClick={() => (item.action ? item.action() : handleSelect(item.path!))}
                         className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-[#ECD5FF] hover:text-[#141413] text-left text-xs font-semibold text-[#141413] dark:text-[#FAF8EC] transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5">
@@ -161,7 +172,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] px-2 block mb-1.5">
-                  Subjects
+                  {isGradeA ? 'RBI Grade A Subjects' : 'RBI Grade B Subjects'}
                 </span>
                 <div className="space-y-1">
                   {filteredSubjects.map((s) => (

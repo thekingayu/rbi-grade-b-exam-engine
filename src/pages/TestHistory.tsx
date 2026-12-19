@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useSubject } from '../context/SubjectContext';
 import { SubjectIcon } from '../components/dashboard/SubjectIcon';
-import { isSyncDocument, handleFirestoreError, OperationType } from '../utils/firestore';
+import { isSyncDocument, matchesExamTrack, handleFirestoreError, OperationType } from '../utils/firestore';
 import { getFullPhaseDisplayMeta } from '../data/fullPhaseBlueprints';
 import { createFreshReattemptTest, clearPreloadedTest, waitForPendingTestWrite } from '../utils/reattempt';
 import { FuturisticScreenLoader, FuturisticSpinner } from '../components/FuturisticLoader';
@@ -18,9 +18,10 @@ import { motion } from 'motion/react';
 import { MotionPage, MotionModal, SPRING_SNAPPY } from '../components/MotionPrimitives';
 
 export function TestHistory({ user }: { user: User }) {
-  const [tests, setTests] = useState<TestAttempt[]>([]);
+  const [allTests, setAllTests] = useState<TestAttempt[]>([]);
   const [loading, setLoading] = useState(true);
-  const { subjects } = useSubject();
+  const { subjects, examTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
   const navigate = useNavigate();
 
   // Filters & Search
@@ -74,7 +75,7 @@ export function TestHistory({ user }: { user: User }) {
           })) as TestAttempt[];
         
         fetchedTests.sort((a, b) => b.createdAt - a.createdAt);
-        setTests(fetchedTests);
+        setAllTests(fetchedTests);
       } catch (error) {
         console.error('Error fetching tests:', error);
       } finally {
@@ -83,6 +84,15 @@ export function TestHistory({ user }: { user: User }) {
     };
     fetchTests();
   }, [user.uid]);
+
+  const tests = allTests.filter(t => matchesExamTrack(t.examTrack, examTrack));
+
+  useEffect(() => {
+    setSubjectFilter('all');
+    setSelectedForCompare([]);
+    setSelectedForReassign([]);
+    setTargetReassignSubjectId(subjects[0]?.id || '');
+  }, [examTrack, subjects]);
 
   const openTerminateModal = (targetTest: TestAttempt) => {
     setTerminateError(null);
@@ -106,7 +116,7 @@ export function TestHistory({ user }: { user: User }) {
       if (writeStatus.ok) {
         await deleteDoc(doc(db, 'tests', targetId));
       }
-      setTests(prev => prev.filter(t => t.id !== targetId));
+      setAllTests(prev => prev.filter(t => t.id !== targetId));
       setTerminateTarget(null);
     } catch (e: any) {
       console.error('Failed to terminate test:', e);
@@ -147,7 +157,7 @@ export function TestHistory({ user }: { user: User }) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `rbi_grade_b_tests_${format(new Date(), 'yyyyMMdd')}.csv`);
+    link.setAttribute('download', `${isGradeA ? 'rbi_grade_a' : 'rbi_grade_b'}_tests_${format(new Date(), 'yyyyMMdd')}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -168,7 +178,7 @@ export function TestHistory({ user }: { user: User }) {
           subjectName: targetSub.name
         });
       }
-      setTests(prev => prev.map(t => {
+      setAllTests(prev => prev.map(t => {
         if (selectedForReassign.includes(t.id)) {
           return {
             ...t,
@@ -244,7 +254,9 @@ export function TestHistory({ user }: { user: User }) {
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#40403B] dark:text-[#A3A399] mt-0.5">
-            Complete record of preliminary mocks, sectional speed drills, and descriptive writing evaluations.
+            {isGradeA
+              ? 'Complete record of RBI Grade A Paper 1 objective CBT and Paper 2 descriptive writing attempts.'
+              : 'Complete record of preliminary mocks, sectional speed drills, and descriptive writing evaluations.'}
           </p>
         </div>
 
@@ -314,8 +326,18 @@ export function TestHistory({ user }: { user: User }) {
             className="flex-1 sm:flex-initial min-h-[40px] text-xs font-bold px-3 py-2 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] text-[#141413] dark:text-[#FAF8EC] focus:outline-none focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] cursor-pointer"
           >
             <option value="all">All Subjects ({tests.length})</option>
-            <option value="phase-1-full">Full-Length Phase 1 Mock</option>
-            <option value="phase-2-full">Full-Length Phase 2 Mock</option>
+            {isGradeA ? (
+              <>
+                <option value="grade-a-paper-1-full">Full Paper 1 CBT (170M)</option>
+                <option value="grade-a-paper-2-full">Full Paper 2 Writing (30M)</option>
+                <option value="grade-a-complete-full">Complete Grade A CBT (200M)</option>
+              </>
+            ) : (
+              <>
+                <option value="phase-1-full">Full-Length Phase 1 Mock</option>
+                <option value="phase-2-full">Full-Length Phase 2 Mock</option>
+              </>
+            )}
             {subjects.map(s => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}

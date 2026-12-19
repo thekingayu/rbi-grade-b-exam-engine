@@ -6,7 +6,8 @@ import { calculateDaysRemaining } from '../../utils/date';
 import { AnimatedNumber, EASE_OUT_EXPO } from '../MotionPrimitives';
 
 export function ExamCountdownGoal({ currentAvgScore }: { currentAvgScore: number }) {
-  const { targetExamDate, setTargetExamDate, targetScoreGoal, setTargetScoreGoal } = useSubject();
+  const { targetExamDate, setTargetExamDate, targetScoreGoal, setTargetScoreGoal, examTrack } = useSubject();
+  const trackLabel = examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B';
   const [isEditing, setIsEditing] = useState(false);
   const [tempDate, setTempDate] = useState(targetExamDate);
   const [tempGoal, setTempGoal] = useState(targetScoreGoal);
@@ -56,7 +57,7 @@ export function ExamCountdownGoal({ currentAvgScore }: { currentAvgScore: number
                 <AnimatedNumber value={daysRemaining} />
               </span>
               <span className="text-xs font-semibold text-[#55554F] dark:text-[#A3A399]">
-                Days to RBI Grade B ({targetExamDate})
+                Days to {trackLabel} ({targetExamDate})
               </span>
             </div>
           </div>

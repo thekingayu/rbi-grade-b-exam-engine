@@ -26,10 +26,23 @@ export interface FullPhaseSectionSpec {
   batches: BatchTaskSpec[];
 }
 
+export type FullPhaseBlueprintKey =
+  | 'phase1'
+  | 'phase2'
+  | 'gradeAPaper1'
+  | 'gradeAPaper2'
+  | 'gradeAComplete';
+
 export interface FullPhaseBlueprint {
-  key: 'phase1' | 'phase2';
+  key: FullPhaseBlueprintKey;
+  examTrack?: 'grade-b' | 'grade-a';
   id: string;
-  slug: 'phase-1-full' | 'phase-2-full';
+  slug:
+    | 'phase-1-full'
+    | 'phase-2-full'
+    | 'grade-a-paper-1-full'
+    | 'grade-a-paper-2-full'
+    | 'grade-a-complete-full';
   phase: 'Phase 1' | 'Phase 2';
   title: string;
   subtitle: string;
@@ -38,6 +51,7 @@ export interface FullPhaseBlueprint {
   totalMarks: number;
   totalQuestions: number;
   totalDurationMinutes: number;
+  negativeMarking?: number;
   negativeMarkingNote: string;
   sections: FullPhaseSectionSpec[];
 }
@@ -358,9 +372,259 @@ export const FULL_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
   ]
 };
 
-export const FULL_PHASE_BLUEPRINTS: Record<'phase1' | 'phase2', FullPhaseBlueprint> = {
+export const GRADE_A_PAPER_1_BLUEPRINT: FullPhaseBlueprint = {
+  key: 'gradeAPaper1',
+  examTrack: 'grade-a',
+  id: 'full_grade_a_p1',
+  slug: 'grade-a-paper-1-full',
+  phase: 'Phase 1',
+  title: 'Full-Length RBI Grade A Paper 1 (Objective CBT)',
+  subtitle: 'Complete 170-question, 170-mark Objective CBT across Reasoning, Quantitative Aptitude & DI, English & General Awareness.',
+  badge: 'PAPER 1 OBJECTIVE · 170 Qs · 170 MARKS',
+  accentColor: '#0D47FF',
+  totalMarks: 170,
+  totalQuestions: 170,
+  totalDurationMinutes: 135,
+  negativeMarking: 0.33,
+  negativeMarkingNote: '-1/3 (-0.33) mark penalty per wrong MCQ across all 4 sections',
+  sections: [
+    {
+      id: 'sub_ga_reasoning',
+      slug: 'grade-a-reasoning',
+      name: 'Reasoning',
+      shortName: 'Reasoning (50 Qs)',
+      accentColor: '#06B6D4',
+      totalMarks: 50,
+      durationMinutes: 45,
+      questionCount: 50,
+      mcqCount: 50,
+      descCount: 0,
+      negativeMarking: 0.33,
+      description: '50 MCQs featuring multi-variable puzzles, seating arrangements, syllogisms, input-output & critical reasoning.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 20,
+          mcqDynamic: 0,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'Core Analytical Logic: Syllogisms & Reverse Syllogisms, Coded Inequalities, Coding-Decoding, Blood Relations & Direction Sense'
+        },
+        {
+          batchIndex: 2,
+          mcqStatic: 0,
+          mcqDynamic: 20,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'Complex Puzzles & Seating: Floor-with-Flat, Box/Scheduling, Circular & Linear Multi-Variable Seating Arrangements'
+        },
+        {
+          batchIndex: 3,
+          mcqStatic: 3,
+          mcqDynamic: 3,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 4,
+          batchFocus: 'Machine Input-Output, Critical Reasoning (Assumptions/Inferences/Course of Action), Data Sufficiency & 4 Official PYQs'
+        }
+      ]
+    },
+    {
+      id: 'sub_ga_quant',
+      slug: 'grade-a-quant',
+      name: 'Quantitative Aptitude & DI',
+      shortName: 'Quant & DI (50 Qs)',
+      accentColor: '#6366F1',
+      totalMarks: 50,
+      durationMinutes: 45,
+      questionCount: 50,
+      mcqCount: 50,
+      descCount: 0,
+      negativeMarking: 0.33,
+      description: '50 MCQs featuring 4 complete 5-question Data Interpretation sets (Pie, Bar, Line, Caselet & Mixed DI) plus arithmetic, series & quadratics.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 15,
+          mcqDynamic: 0,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'Arithmetic Mastery: Percentage, Ratio, Partnership, Profit/Loss/Discount, SI/CI, Average, Mixture, Time-Work & TSD'
+        },
+        {
+          batchIndex: 2,
+          mcqStatic: 12,
+          mcqDynamic: 0,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 3,
+          batchFocus: 'Algebra, Series & Sufficiency: Missing/Wrong Number Series, Quadratics, Quantity I vs II, Mensuration, P&C, Probability & 3 PYQs'
+        },
+        {
+          batchIndex: 3,
+          mcqStatic: 0,
+          mcqDynamic: 10,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'EXACTLY 2 COMPLETE DI SETS (5 Linked MCQs Per Set = 10 Qs): Set 1 (Pie or Double Pie Chart), Set 2 (Vertical/Horizontal Bar Graph or Line Graph)'
+        },
+        {
+          batchIndex: 4,
+          mcqStatic: 0,
+          mcqDynamic: 10,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'EXACTLY 2 COMPLETE DI SETS (5 Linked MCQs Per Set = 10 Qs): Set 1 (Paragraph Caselet DI), Set 2 (Mixed Combination DI: Table + Pie or Bar + Line)'
+        }
+      ]
+    },
+    {
+      id: 'sub_ga_english',
+      slug: 'grade-a-english',
+      name: 'English Language',
+      shortName: 'English (20 Qs)',
+      accentColor: '#EC4899',
+      totalMarks: 20,
+      durationMinutes: 15,
+      questionCount: 20,
+      mcqCount: 20,
+      descCount: 0,
+      negativeMarking: 0.33,
+      description: '20 MCQs testing reading comprehension, cloze passages, error spotting, para jumbles & contextual vocabulary.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 9,
+          mcqDynamic: 9,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'Complete English Paper 1: Reading Comprehension inference & vocabulary, Error Detection, Phrase Replacement, Cloze Fillers, Para Jumbles & 2 PYQs'
+        }
+      ]
+    },
+    {
+      id: 'sub_ga_ga',
+      slug: 'grade-a-ga',
+      name: 'General Awareness',
+      shortName: 'GA (50 Qs)',
+      accentColor: '#0D9488',
+      totalMarks: 50,
+      durationMinutes: 30,
+      questionCount: 50,
+      mcqCount: 50,
+      descCount: 0,
+      negativeMarking: 0.33,
+      description: '50 MCQs covering banking & RBI awareness, last 6 months current affairs, Indian economy, schemes & static GK.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 18,
+          mcqDynamic: 0,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'Static Banking, RBI Functions, Financial Terms, National/International Institutions, Headquarters & Static GK + 2 PYQs'
+        },
+        {
+          batchIndex: 2,
+          mcqStatic: 0,
+          mcqDynamic: 15,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 0,
+          batchFocus: 'Recent Current Affairs (Last 6 Months): National & International Events, Appointments, Awards, Summits & Sports'
+        },
+        {
+          batchIndex: 3,
+          mcqStatic: 0,
+          mcqDynamic: 13,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'Economy, Union Budget, Government Schemes, RBI Circulars, Global Indices & Reports + 2 Official PYQs'
+        }
+      ]
+    }
+  ]
+};
+
+export const GRADE_A_PAPER_2_BLUEPRINT: FullPhaseBlueprint = {
+  key: 'gradeAPaper2',
+  examTrack: 'grade-a',
+  id: 'full_grade_a_p2',
+  slug: 'grade-a-paper-2-full',
+  phase: 'Phase 2',
+  title: 'Full-Length RBI Grade A Paper 2 (English Writing)',
+  subtitle: 'Complete 30-mark descriptive CBT: 2 Essays (10 Marks each) + 1 Précis Writing (10 Marks), typed on keyboard.',
+  badge: 'PAPER 2 DESCRIPTIVE · 3 Qs · 30 MARKS',
+  accentColor: '#8B5CF6',
+  totalMarks: 30,
+  totalQuestions: 3,
+  totalDurationMinutes: 45,
+  negativeMarking: 0,
+  negativeMarkingNote: 'No negative marking · Descriptive keyboard-typed evaluation',
+  sections: [
+    {
+      id: 'sub_ga_english_writing',
+      slug: 'grade-a-english-writing',
+      name: 'Paper 2 · English Writing Skills',
+      shortName: 'Paper 2: Writing',
+      accentColor: '#8B5CF6',
+      totalMarks: 30,
+      durationMinutes: 45,
+      questionCount: 3,
+      mcqCount: 0,
+      descCount: 3,
+      negativeMarking: 0,
+      description: '2 Essays (10 Marks each, ~300–350 words) + 1 Précis (10 Marks, ~1/3 length with apt title).',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 0,
+          mcqDynamic: 0,
+          descStatic: 2,
+          descDynamic: 1,
+          pyqCount: 0,
+          batchFocus: 'Official RBI Grade A Paper 2 English Writing Skills: EXACTLY 2 Essay questions (each maxMarks: 10, wordLimit: 325 — one on Banking/Economy/Financial Inclusion, one on Society/Governance/Technology) AND 1 Précis Writing question (maxMarks: 10, wordLimit: 120) with a complete ~360-word formal source passage.'
+        }
+      ]
+    }
+  ]
+};
+
+export const GRADE_A_COMPLETE_CBT_BLUEPRINT: FullPhaseBlueprint = {
+  key: 'gradeAComplete',
+  examTrack: 'grade-a',
+  id: 'full_grade_a_complete',
+  slug: 'grade-a-complete-full',
+  phase: 'Phase 1',
+  title: 'Complete RBI Grade A CBT (Paper 1 + Paper 2)',
+  subtitle: 'End-to-end 200-mark Online Written Exam combining Objective Paper 1 (170M / 135m) and Descriptive Paper 2 (30M / 45m).',
+  badge: 'FULL WRITTEN CBT · 200 MARKS · 180 MINS',
+  accentColor: '#0D9488',
+  totalMarks: 200,
+  totalQuestions: 173,
+  totalDurationMinutes: 180,
+  negativeMarking: 0.33,
+  negativeMarkingNote: '-1/3 (-0.33) on wrong Paper 1 MCQs · 0 on Paper 2 Writing',
+  sections: [
+    ...GRADE_A_PAPER_1_BLUEPRINT.sections,
+    ...GRADE_A_PAPER_2_BLUEPRINT.sections
+  ]
+};
+
+export const FULL_PHASE_BLUEPRINTS: Record<FullPhaseBlueprintKey, FullPhaseBlueprint> = {
   phase1: FULL_PHASE_1_BLUEPRINT,
-  phase2: FULL_PHASE_2_BLUEPRINT
+  phase2: FULL_PHASE_2_BLUEPRINT,
+  gradeAPaper1: GRADE_A_PAPER_1_BLUEPRINT,
+  gradeAPaper2: GRADE_A_PAPER_2_BLUEPRINT,
+  gradeAComplete: GRADE_A_COMPLETE_CBT_BLUEPRINT
 };
 
 export function getFullPhaseDisplayMeta(slug?: string, name?: string) {
@@ -378,6 +642,30 @@ export function getFullPhaseDisplayMeta(slug?: string, name?: string) {
       accentColor: '#8B5CF6',
       icon: 'Award',
       phase: 'Phase 2' as const
+    };
+  }
+  if (slug === 'grade-a-paper-1-full') {
+    return {
+      name: name || 'Full-Length Grade A Paper 1',
+      accentColor: '#0D47FF',
+      icon: 'Compass',
+      phase: 'Phase 1' as const
+    };
+  }
+  if (slug === 'grade-a-paper-2-full') {
+    return {
+      name: name || 'Full-Length Grade A Paper 2',
+      accentColor: '#8B5CF6',
+      icon: 'PenTool',
+      phase: 'Phase 2' as const
+    };
+  }
+  if (slug === 'grade-a-complete-full') {
+    return {
+      name: name || 'Complete Grade A CBT (200M)',
+      accentColor: '#0D9488',
+      icon: 'Award',
+      phase: 'Phase 1' as const
     };
   }
   return null;

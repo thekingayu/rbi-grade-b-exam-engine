@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   collection,
   query,
@@ -13,12 +13,15 @@ import {
 } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { db, auth } from '../firebase';
-import { Subject, SubjectNote, MistakeEntry, TestAttempt, UserProfile } from '../types';
+import { ExamTrack, Subject, SubjectNote, MistakeEntry, TestAttempt, UserProfile } from '../types';
 import { INITIAL_SUBJECTS } from '../data/subjects';
+import { GRADE_A_INITIAL_SUBJECTS } from '../data/gradeASubjects';
 import {
   sanitizeForFirestore,
   isSyncDocument,
   isProfileSyncDocument,
+  normalizeExamTrack,
+  matchesExamTrack,
   OperationType,
   buildFirestoreErrorInfo,
 } from '../utils/firestore';
@@ -26,7 +29,10 @@ import {
 type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
 interface SubjectContextType {
+  examTrack: ExamTrack;
+  setExamTrack: (track: ExamTrack) => void;
   subjects: Subject[];
+  allSubjects: Subject[];
   activeSubject: Subject | null;
   setActiveSubject: (subject: Subject | null) => void;
   targetExamDate: string;
@@ -38,9 +44,11 @@ interface SubjectContextType {
   syllabusProgress: Record<string, boolean>;
   updateSyllabusProgress: (nextProgress: Record<string, boolean>) => void;
   notes: SubjectNote[];
+  allNotes: SubjectNote[];
   addNote: (note: Omit<SubjectNote, 'id' | 'uploadedAt'>) => SubjectNote;
   deleteNote: (id: string) => void;
   mistakes: MistakeEntry[];
+  allMistakes: MistakeEntry[];
   recordMistake: (mistake: Omit<MistakeEntry, 'id' | 'createdAt' | 'reviewCount'>) => void;
   updateMistakeBox: (id: string, promoted: boolean) => void;
   deleteMistake: (id: string) => void;
@@ -94,24 +102,56 @@ const clearLegacyUnscopedCaches = () => {
 };
 
 const DEFAULT_TARGET_DATE = '2026-09-12';
+const DEFAULT_GRADE_A_TARGET_DATE = '2026-10-18';
 const DEFAULT_SCORE_GOAL = 75;
-const DEFAULT_BIO = 'Aspiring RBI Grade B Officer · Preparing for Phase 1 & Phase 2 examination';
+const DEFAULT_GRADE_A_SCORE_GOAL = 75;
+const DEFAULT_BIO = 'Aspiring RBI Officer · Structured preparation across objective & descriptive examinations';
+
+const inferRecordTrack = (item: { examTrack?: unknown; subjectSlug?: string }): ExamTrack => {
+  if (item.examTrack === 'grade-a') return 'grade-a';
+  if (item.examTrack === 'grade-b') return 'grade-b';
+  if (typeof item.subjectSlug === 'string' && item.subjectSlug.startsWith('grade-a-')) return 'grade-a';
+  return 'grade-b';
+};
 
 export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const initialUid = auth.currentUser?.uid || null;
 
-  const [subjects, setSubjects] = useState<Subject[]>(() =>
+  const [examTrack, setExamTrackState] = useState<ExamTrack>(() => {
+    try {
+      const saved = initialUid
+        ? localStorage.getItem(getScopedKey(initialUid, 'active_track'))
+        : localStorage.getItem('rbi_guest_active_track');
+      return saved === 'grade-a' ? 'grade-a' : 'grade-b';
+    } catch {
+      return 'grade-b';
+    }
+  });
+
+  const [gradeBSubjects, setGradeBSubjects] = useState<Subject[]>(() =>
     safeReadStorage<Subject[]>(initialUid, 'subjects', INITIAL_SUBJECTS)
   );
+  const [gradeASubjects, setGradeASubjects] = useState<Subject[]>(() =>
+    safeReadStorage<Subject[]>(initialUid, 'grade_a_subjects', GRADE_A_INITIAL_SUBJECTS)
+  );
   const [activeSubject, setActiveSubject] = useState<Subject | null>(null);
-  const [targetExamDate, setTargetExamDateState] = useState<string>(() => {
+
+  const [gradeBTargetExamDate, setGradeBTargetExamDateState] = useState<string>(() => {
     try {
       return (initialUid && localStorage.getItem(getScopedKey(initialUid, 'exam_date'))) || DEFAULT_TARGET_DATE;
     } catch {
       return DEFAULT_TARGET_DATE;
     }
   });
-  const [targetScoreGoal, setTargetScoreGoalState] = useState<number>(() => {
+  const [gradeATargetExamDate, setGradeATargetExamDateState] = useState<string>(() => {
+    try {
+      return (initialUid && localStorage.getItem(getScopedKey(initialUid, 'grade_a_exam_date'))) || DEFAULT_GRADE_A_TARGET_DATE;
+    } catch {
+      return DEFAULT_GRADE_A_TARGET_DATE;
+    }
+  });
+
+  const [gradeBTargetScoreGoal, setGradeBTargetScoreGoalState] = useState<number>(() => {
     try {
       const saved = initialUid ? localStorage.getItem(getScopedKey(initialUid, 'score_goal')) : null;
       const parsed = saved ? parseInt(saved, 10) : NaN;
@@ -120,13 +160,27 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return DEFAULT_SCORE_GOAL;
     }
   });
-  const [syllabusProgress, setSyllabusProgressState] = useState<Record<string, boolean>>(() =>
+  const [gradeATargetScoreGoal, setGradeATargetScoreGoalState] = useState<number>(() => {
+    try {
+      const saved = initialUid ? localStorage.getItem(getScopedKey(initialUid, 'grade_a_score_goal')) : null;
+      const parsed = saved ? parseInt(saved, 10) : NaN;
+      return Number.isFinite(parsed) ? parsed : DEFAULT_GRADE_A_SCORE_GOAL;
+    } catch {
+      return DEFAULT_GRADE_A_SCORE_GOAL;
+    }
+  });
+
+  const [gradeBSyllabusProgress, setGradeBSyllabusProgressState] = useState<Record<string, boolean>>(() =>
     safeReadStorage<Record<string, boolean>>(initialUid, 'syllabus', {})
   );
-  const [notes, setNotes] = useState<SubjectNote[]>(() =>
+  const [gradeASyllabusProgress, setGradeASyllabusProgressState] = useState<Record<string, boolean>>(() =>
+    safeReadStorage<Record<string, boolean>>(initialUid, 'grade_a_syllabus', {})
+  );
+
+  const [allNotes, setAllNotes] = useState<SubjectNote[]>(() =>
     safeReadStorage<SubjectNote[]>(initialUid, 'notes', [])
   );
-  const [mistakes, setMistakes] = useState<MistakeEntry[]>(() =>
+  const [allMistakes, setAllMistakes] = useState<MistakeEntry[]>(() =>
     safeReadStorage<MistakeEntry[]>(initialUid, 'mistakes', [])
   );
   const [userProfile, setUserProfile] = useState<UserProfile | null>(() =>
@@ -142,22 +196,43 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const lastServerFetchAtRef = useRef<number>(0);
 
   const stateRef = useRef({
-    subjects,
-    targetExamDate,
-    targetScoreGoal,
-    syllabusProgress,
+    examTrack,
+    gradeBSubjects,
+    gradeASubjects,
+    gradeBTargetExamDate,
+    gradeATargetExamDate,
+    gradeBTargetScoreGoal,
+    gradeATargetScoreGoal,
+    gradeBSyllabusProgress,
+    gradeASyllabusProgress,
     userProfile
   });
 
   useEffect(() => {
     stateRef.current = {
-      subjects,
-      targetExamDate,
-      targetScoreGoal,
-      syllabusProgress,
+      examTrack,
+      gradeBSubjects,
+      gradeASubjects,
+      gradeBTargetExamDate,
+      gradeATargetExamDate,
+      gradeBTargetScoreGoal,
+      gradeATargetScoreGoal,
+      gradeBSyllabusProgress,
+      gradeASyllabusProgress,
       userProfile
     };
-  }, [subjects, targetExamDate, targetScoreGoal, syllabusProgress, userProfile]);
+  }, [
+    examTrack,
+    gradeBSubjects,
+    gradeASubjects,
+    gradeBTargetExamDate,
+    gradeATargetExamDate,
+    gradeBTargetScoreGoal,
+    gradeATargetScoreGoal,
+    gradeBSyllabusProgress,
+    gradeASyllabusProgress,
+    userProfile
+  ]);
 
   const applyProfileData = useCallback((data: any, uidOverride?: string) => {
     if (!data) return;
@@ -177,8 +252,14 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const nextDate = data.targetExamDate || rawProfile.targetExamDate;
     if (typeof nextDate === 'string' && nextDate.trim()) {
-      setTargetExamDateState(nextDate);
+      setGradeBTargetExamDateState(nextDate);
       safeWriteStorage(uid, 'exam_date', nextDate);
+    }
+
+    const nextGradeADate = data.gradeATargetExamDate || rawProfile.gradeATargetExamDate;
+    if (typeof nextGradeADate === 'string' && nextGradeADate.trim()) {
+      setGradeATargetExamDateState(nextGradeADate);
+      safeWriteStorage(uid, 'grade_a_exam_date', nextGradeADate);
     }
 
     const nextGoal =
@@ -188,19 +269,41 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ? rawProfile.targetScoreGoal
           : undefined;
     if (typeof nextGoal === 'number' && Number.isFinite(nextGoal)) {
-      setTargetScoreGoalState(nextGoal);
+      setGradeBTargetScoreGoalState(nextGoal);
       safeWriteStorage(uid, 'score_goal', nextGoal.toString());
     }
 
+    const nextGradeAGoal =
+      typeof data.gradeATargetScoreGoal === 'number'
+        ? data.gradeATargetScoreGoal
+        : typeof rawProfile.gradeATargetScoreGoal === 'number'
+          ? rawProfile.gradeATargetScoreGoal
+          : undefined;
+    if (typeof nextGradeAGoal === 'number' && Number.isFinite(nextGradeAGoal)) {
+      setGradeATargetScoreGoalState(nextGradeAGoal);
+      safeWriteStorage(uid, 'grade_a_score_goal', nextGradeAGoal.toString());
+    }
+
     if (Array.isArray(data.customSubjects) && data.customSubjects.length > 0) {
-      setSubjects(data.customSubjects);
+      setGradeBSubjects(data.customSubjects);
       safeWriteStorage(uid, 'subjects', data.customSubjects);
+    }
+
+    if (Array.isArray(data.gradeASubjects) && data.gradeASubjects.length > 0) {
+      setGradeASubjects(data.gradeASubjects);
+      safeWriteStorage(uid, 'grade_a_subjects', data.gradeASubjects);
     }
 
     const incomingSyllabus = data.syllabusProgress || rawProfile.syllabusProgress;
     if (incomingSyllabus && typeof incomingSyllabus === 'object' && !Array.isArray(incomingSyllabus)) {
-      setSyllabusProgressState(incomingSyllabus);
+      setGradeBSyllabusProgressState(incomingSyllabus);
       safeWriteStorage(uid, 'syllabus', incomingSyllabus);
+    }
+
+    const incomingGradeASyllabus = data.gradeASyllabusProgress || rawProfile.gradeASyllabusProgress;
+    if (incomingGradeASyllabus && typeof incomingGradeASyllabus === 'object' && !Array.isArray(incomingGradeASyllabus)) {
+      setGradeASyllabusProgressState(incomingGradeASyllabus);
+      safeWriteStorage(uid, 'grade_a_syllabus', incomingGradeASyllabus);
     }
 
     const currentAuth = auth.currentUser;
@@ -240,10 +343,14 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         rawProfile.educationBackground ?? data.educationBackground ?? 'Commerce / Economics',
       bio: rawProfile.bio ?? data.bio ?? DEFAULT_BIO,
       phone: rawProfile.phone ?? data.phone ?? '',
+      activeExamTrack: normalizeExamTrack(rawProfile.activeExamTrack ?? data.activeExamTrack ?? stateRef.current.examTrack),
       targetExamYear: rawProfile.targetExamYear ?? data.targetExamYear ?? '2026-27',
-      targetExamDate: nextDate || stateRef.current.targetExamDate || DEFAULT_TARGET_DATE,
-      targetScoreGoal: nextGoal ?? stateRef.current.targetScoreGoal ?? DEFAULT_SCORE_GOAL,
-      syllabusProgress: incomingSyllabus || stateRef.current.syllabusProgress || {},
+      targetExamDate: nextDate || stateRef.current.gradeBTargetExamDate || DEFAULT_TARGET_DATE,
+      targetScoreGoal: nextGoal ?? stateRef.current.gradeBTargetScoreGoal ?? DEFAULT_SCORE_GOAL,
+      syllabusProgress: incomingSyllabus || stateRef.current.gradeBSyllabusProgress || {},
+      gradeATargetExamDate: nextGradeADate || stateRef.current.gradeATargetExamDate || DEFAULT_GRADE_A_TARGET_DATE,
+      gradeATargetScoreGoal: nextGradeAGoal ?? stateRef.current.gradeATargetScoreGoal ?? DEFAULT_GRADE_A_SCORE_GOAL,
+      gradeASyllabusProgress: incomingGradeASyllabus || stateRef.current.gradeASyllabusProgress || {},
       updatedAt: incomingTs || Date.now()
     };
 
@@ -356,13 +463,18 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       backfillDoneRef.current = false;
       lastAppliedTsRef.current = 0;
       lastServerFetchAtRef.current = 0;
-      setSubjects(INITIAL_SUBJECTS);
+      setExamTrackState('grade-b');
+      setGradeBSubjects(INITIAL_SUBJECTS);
+      setGradeASubjects(GRADE_A_INITIAL_SUBJECTS);
       setActiveSubject(null);
-      setTargetExamDateState(DEFAULT_TARGET_DATE);
-      setTargetScoreGoalState(DEFAULT_SCORE_GOAL);
-      setSyllabusProgressState({});
-      setNotes([]);
-      setMistakes([]);
+      setGradeBTargetExamDateState(DEFAULT_TARGET_DATE);
+      setGradeATargetExamDateState(DEFAULT_GRADE_A_TARGET_DATE);
+      setGradeBTargetScoreGoalState(DEFAULT_SCORE_GOAL);
+      setGradeATargetScoreGoalState(DEFAULT_GRADE_A_SCORE_GOAL);
+      setGradeBSyllabusProgressState({});
+      setGradeASyllabusProgressState({});
+      setAllNotes([]);
+      setAllMistakes([]);
       setUserProfile(null);
       setSyncStatus('idle');
       setLastSyncedAt(null);
@@ -370,19 +482,33 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const hydrateUidLocalCacheFirst = (uid: string) => {
       clearLegacyUnscopedCaches();
-      setSubjects(safeReadStorage<Subject[]>(uid, 'subjects', INITIAL_SUBJECTS));
       try {
-        setTargetExamDateState(localStorage.getItem(getScopedKey(uid, 'exam_date')) || DEFAULT_TARGET_DATE);
+        const savedTrack = localStorage.getItem(getScopedKey(uid, 'active_track'));
+        setExamTrackState(savedTrack === 'grade-a' ? 'grade-a' : 'grade-b');
+      } catch {
+        setExamTrackState('grade-b');
+      }
+      setGradeBSubjects(safeReadStorage<Subject[]>(uid, 'subjects', INITIAL_SUBJECTS));
+      setGradeASubjects(safeReadStorage<Subject[]>(uid, 'grade_a_subjects', GRADE_A_INITIAL_SUBJECTS));
+      try {
+        setGradeBTargetExamDateState(localStorage.getItem(getScopedKey(uid, 'exam_date')) || DEFAULT_TARGET_DATE);
+        setGradeATargetExamDateState(localStorage.getItem(getScopedKey(uid, 'grade_a_exam_date')) || DEFAULT_GRADE_A_TARGET_DATE);
         const savedGoal = localStorage.getItem(getScopedKey(uid, 'score_goal'));
         const parsed = savedGoal ? parseInt(savedGoal, 10) : NaN;
-        setTargetScoreGoalState(Number.isFinite(parsed) ? parsed : DEFAULT_SCORE_GOAL);
+        setGradeBTargetScoreGoalState(Number.isFinite(parsed) ? parsed : DEFAULT_SCORE_GOAL);
+        const savedGradeAGoal = localStorage.getItem(getScopedKey(uid, 'grade_a_score_goal'));
+        const parsedGradeA = savedGradeAGoal ? parseInt(savedGradeAGoal, 10) : NaN;
+        setGradeATargetScoreGoalState(Number.isFinite(parsedGradeA) ? parsedGradeA : DEFAULT_GRADE_A_SCORE_GOAL);
       } catch {
-        setTargetExamDateState(DEFAULT_TARGET_DATE);
-        setTargetScoreGoalState(DEFAULT_SCORE_GOAL);
+        setGradeBTargetExamDateState(DEFAULT_TARGET_DATE);
+        setGradeATargetExamDateState(DEFAULT_GRADE_A_TARGET_DATE);
+        setGradeBTargetScoreGoalState(DEFAULT_SCORE_GOAL);
+        setGradeATargetScoreGoalState(DEFAULT_GRADE_A_SCORE_GOAL);
       }
-      setSyllabusProgressState(safeReadStorage<Record<string, boolean>>(uid, 'syllabus', {}));
-      setNotes(safeReadStorage<SubjectNote[]>(uid, 'notes', []));
-      setMistakes(safeReadStorage<MistakeEntry[]>(uid, 'mistakes', []));
+      setGradeBSyllabusProgressState(safeReadStorage<Record<string, boolean>>(uid, 'syllabus', {}));
+      setGradeASyllabusProgressState(safeReadStorage<Record<string, boolean>>(uid, 'grade_a_syllabus', {}));
+      setAllNotes(safeReadStorage<SubjectNote[]>(uid, 'notes', []));
+      setAllMistakes(safeReadStorage<MistakeEntry[]>(uid, 'mistakes', []));
       const cachedProf = safeReadStorage<UserProfile | null>(uid, 'profile', null);
       setUserProfile(cachedProf);
       lastAppliedTsRef.current = Number(cachedProf?.updatedAt || 0);
@@ -452,7 +578,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
           (snapshot) => {
             const fsMistakes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as MistakeEntry[];
             const sorted = fsMistakes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            setMistakes(sorted);
+            setAllMistakes(sorted);
             safeWriteStorage(userId, 'mistakes', sorted);
           },
           (err) => {
@@ -480,7 +606,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
               }
             });
             fsNotes.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
-            setNotes(fsNotes);
+            setAllNotes(fsNotes);
             safeWriteStorage(userId, 'notes', fsNotes);
           },
           (err) => {
@@ -560,12 +686,14 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
               if (isMistake) {
                 const mistakeId = `mistake_${test.id}_${qId}`;
+                const resolvedTrack = inferRecordTrack({ examTrack: test.examTrack, subjectSlug });
                 const mistakeDoc = sanitizeForFirestore({
                   id: mistakeId,
                   userId,
                   testId: test.id,
                   subjectId,
                   subjectSlug,
+                  examTrack: resolvedTrack,
                   questionId: qId,
                   type: q.type,
                   topic: q.topic || 'General Theory',
@@ -616,16 +744,31 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
         } catch {}
       }
+      if (e.key === getScopedKey(uid, 'active_track')) {
+        setExamTrackState(e.newValue === 'grade-a' ? 'grade-a' : 'grade-b');
+      }
       if (e.key === getScopedKey(uid, 'exam_date')) {
-        setTargetExamDateState(e.newValue);
+        setGradeBTargetExamDateState(e.newValue);
+      }
+      if (e.key === getScopedKey(uid, 'grade_a_exam_date')) {
+        setGradeATargetExamDateState(e.newValue);
       }
       if (e.key === getScopedKey(uid, 'score_goal')) {
         const val = parseInt(e.newValue, 10);
-        if (Number.isFinite(val)) setTargetScoreGoalState(val);
+        if (Number.isFinite(val)) setGradeBTargetScoreGoalState(val);
+      }
+      if (e.key === getScopedKey(uid, 'grade_a_score_goal')) {
+        const val = parseInt(e.newValue, 10);
+        if (Number.isFinite(val)) setGradeATargetScoreGoalState(val);
       }
       if (e.key === getScopedKey(uid, 'syllabus')) {
         try {
-          setSyllabusProgressState(JSON.parse(e.newValue));
+          setGradeBSyllabusProgressState(JSON.parse(e.newValue));
+        } catch {}
+      }
+      if (e.key === getScopedKey(uid, 'grade_a_syllabus')) {
+        try {
+          setGradeASyllabusProgressState(JSON.parse(e.newValue));
         } catch {}
       }
     };
@@ -659,10 +802,15 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       uid: string,
       overrides: {
         profile?: UserProfile;
+        activeExamTrack?: ExamTrack;
         targetExamDate?: string;
         targetScoreGoal?: number;
         customSubjects?: Subject[];
         syllabusProgress?: Record<string, boolean>;
+        gradeATargetExamDate?: string;
+        gradeATargetScoreGoal?: number;
+        gradeASubjects?: Subject[];
+        gradeASyllabusProgress?: Record<string, boolean>;
       }
     ) => {
       const nowTs = Date.now();
@@ -670,10 +818,15 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setSyncStatus('syncing');
 
       const cur = stateRef.current;
-      const nextDate = overrides.targetExamDate ?? cur.targetExamDate ?? DEFAULT_TARGET_DATE;
-      const nextGoal = overrides.targetScoreGoal ?? cur.targetScoreGoal ?? DEFAULT_SCORE_GOAL;
-      const nextSubjects = overrides.customSubjects ?? cur.subjects ?? INITIAL_SUBJECTS;
-      const nextSyllabus = overrides.syllabusProgress ?? cur.syllabusProgress ?? {};
+      const nextTrack = overrides.activeExamTrack ?? cur.examTrack ?? 'grade-b';
+      const nextDate = overrides.targetExamDate ?? cur.gradeBTargetExamDate ?? DEFAULT_TARGET_DATE;
+      const nextGoal = overrides.targetScoreGoal ?? cur.gradeBTargetScoreGoal ?? DEFAULT_SCORE_GOAL;
+      const nextSubjects = overrides.customSubjects ?? cur.gradeBSubjects ?? INITIAL_SUBJECTS;
+      const nextSyllabus = overrides.syllabusProgress ?? cur.gradeBSyllabusProgress ?? {};
+      const nextGradeADate = overrides.gradeATargetExamDate ?? cur.gradeATargetExamDate ?? DEFAULT_GRADE_A_TARGET_DATE;
+      const nextGradeAGoal = overrides.gradeATargetScoreGoal ?? cur.gradeATargetScoreGoal ?? DEFAULT_GRADE_A_SCORE_GOAL;
+      const nextGradeASubjects = overrides.gradeASubjects ?? cur.gradeASubjects ?? GRADE_A_INITIAL_SUBJECTS;
+      const nextGradeASyllabus = overrides.gradeASyllabusProgress ?? cur.gradeASyllabusProgress ?? {};
       const currentAuth = auth.currentUser;
 
       const baseProfile: UserProfile = {
@@ -691,13 +844,16 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         targetExamYear: '2026-27',
         ...(cur.userProfile || {}),
         ...(overrides.profile || {}),
+        activeExamTrack: nextTrack,
         targetExamDate: nextDate,
         targetScoreGoal: nextGoal,
         syllabusProgress: nextSyllabus,
+        gradeATargetExamDate: nextGradeADate,
+        gradeATargetScoreGoal: nextGradeAGoal,
+        gradeASyllabusProgress: nextGradeASyllabus,
         updatedAt: nowTs
       };
 
-      // Clean schema payload for strict /users/{uid} security rules
       const usersDocPayload = sanitizeForFirestore({
         displayName: baseProfile.displayName || 'Cadre Officer',
         photoURL: baseProfile.photoURL ?? '',
@@ -709,9 +865,12 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         educationBackground: baseProfile.educationBackground || 'Commerce / Economics',
         bio: baseProfile.bio ?? '',
         phone: baseProfile.phone ?? '',
+        activeExamTrack: nextTrack,
         targetExamYear: baseProfile.targetExamYear || '2026-27',
         targetExamDate: nextDate,
         targetScoreGoal: nextGoal,
+        gradeATargetExamDate: nextGradeADate,
+        gradeATargetScoreGoal: nextGradeAGoal,
         updatedAt: nowTs
       });
 
@@ -730,15 +889,19 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         educationBackground: baseProfile.educationBackground || 'Commerce / Economics',
         bio: baseProfile.bio ?? '',
         phone: baseProfile.phone ?? '',
+        activeExamTrack: nextTrack,
         targetExamDate: nextDate,
         targetScoreGoal: nextGoal,
         targetExamYear: baseProfile.targetExamYear || '2026-27',
         customSubjects: nextSubjects,
         syllabusProgress: nextSyllabus,
+        gradeATargetExamDate: nextGradeADate,
+        gradeATargetScoreGoal: nextGradeAGoal,
+        gradeASubjects: nextGradeASubjects,
+        gradeASyllabusProgress: nextGradeASyllabus,
         updatedAt: nowTs
       });
 
-      // Compatible with Test entity schema as resilient fallback target
       const testsSyncPayload = sanitizeForFirestore({
         ...fullSyncPayload,
         createdAt: 1,
@@ -785,62 +948,147 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     []
   );
 
-  // Save changes & broadcast to all 3 Firestore sync targets
+  // Track-scoped derived views
+  const subjects = useMemo(
+    () => (examTrack === 'grade-a' ? gradeASubjects : gradeBSubjects),
+    [examTrack, gradeASubjects, gradeBSubjects]
+  );
+
+  const allSubjects = useMemo(
+    () => [...gradeBSubjects, ...gradeASubjects],
+    [gradeBSubjects, gradeASubjects]
+  );
+
+  const notes = useMemo(
+    () => allNotes.filter((n) => matchesExamTrack(inferRecordTrack(n), examTrack)),
+    [allNotes, examTrack]
+  );
+
+  const mistakes = useMemo(
+    () => allMistakes.filter((m) => matchesExamTrack(inferRecordTrack(m), examTrack)),
+    [allMistakes, examTrack]
+  );
+
+  const targetExamDate = examTrack === 'grade-a' ? gradeATargetExamDate : gradeBTargetExamDate;
+  const targetScoreGoal = examTrack === 'grade-a' ? gradeATargetScoreGoal : gradeBTargetScoreGoal;
+  const syllabusProgress = examTrack === 'grade-a' ? gradeASyllabusProgress : gradeBSyllabusProgress;
+
+  const setExamTrack = useCallback((track: ExamTrack) => {
+    const uid = currentUserIdRef.current || auth.currentUser?.uid;
+    setExamTrackState(track);
+    setActiveSubject(null);
+    if (uid) {
+      safeWriteStorage(uid, 'active_track', track);
+      persistSyncedState(uid, { activeExamTrack: track }).catch((err) =>
+        console.warn('Exam track sync notice:', err)
+      );
+    } else {
+      try {
+        localStorage.setItem('rbi_guest_active_track', track);
+      } catch {
+        // ignore
+      }
+    }
+  }, [persistSyncedState]);
+
   const setTargetExamDate = (date: string) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid;
-    setTargetExamDateState(date);
-    safeWriteStorage(uid, 'exam_date', date);
+    const isGradeA = stateRef.current.examTrack === 'grade-a';
+    if (isGradeA) {
+      setGradeATargetExamDateState(date);
+      safeWriteStorage(uid, 'grade_a_exam_date', date);
+    } else {
+      setGradeBTargetExamDateState(date);
+      safeWriteStorage(uid, 'exam_date', date);
+    }
     if (userProfile) {
-      const updatedProf = { ...userProfile, targetExamDate: date, updatedAt: Date.now() };
+      const updatedProf = {
+        ...userProfile,
+        ...(isGradeA ? { gradeATargetExamDate: date } : { targetExamDate: date }),
+        updatedAt: Date.now()
+      };
       setUserProfile(updatedProf);
       safeWriteStorage(uid, 'profile', updatedProf);
     }
     if (uid) {
-      persistSyncedState(uid, { targetExamDate: date }).catch((err) =>
-        console.error('Exam date sync error:', err)
-      );
+      persistSyncedState(
+        uid,
+        isGradeA ? { gradeATargetExamDate: date } : { targetExamDate: date }
+      ).catch((err) => console.error('Exam date sync error:', err));
     }
   };
 
   const setTargetScoreGoal = (score: number) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid;
-    setTargetScoreGoalState(score);
-    safeWriteStorage(uid, 'score_goal', score.toString());
+    const isGradeA = stateRef.current.examTrack === 'grade-a';
+    if (isGradeA) {
+      setGradeATargetScoreGoalState(score);
+      safeWriteStorage(uid, 'grade_a_score_goal', score.toString());
+    } else {
+      setGradeBTargetScoreGoalState(score);
+      safeWriteStorage(uid, 'score_goal', score.toString());
+    }
     if (userProfile) {
-      const updatedProf = { ...userProfile, targetScoreGoal: score, updatedAt: Date.now() };
+      const updatedProf = {
+        ...userProfile,
+        ...(isGradeA ? { gradeATargetScoreGoal: score } : { targetScoreGoal: score }),
+        updatedAt: Date.now()
+      };
       setUserProfile(updatedProf);
       safeWriteStorage(uid, 'profile', updatedProf);
     }
     if (uid) {
-      persistSyncedState(uid, { targetScoreGoal: score }).catch((err) =>
-        console.error('Score goal sync error:', err)
-      );
+      persistSyncedState(
+        uid,
+        isGradeA ? { gradeATargetScoreGoal: score } : { targetScoreGoal: score }
+      ).catch((err) => console.error('Score goal sync error:', err));
     }
   };
 
   const updateSyllabusProgress = (nextProgress: Record<string, boolean>) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid;
-    setSyllabusProgressState(nextProgress);
-    safeWriteStorage(uid, 'syllabus', nextProgress);
+    const isGradeA = stateRef.current.examTrack === 'grade-a';
+    if (isGradeA) {
+      setGradeASyllabusProgressState(nextProgress);
+      safeWriteStorage(uid, 'grade_a_syllabus', nextProgress);
+    } else {
+      setGradeBSyllabusProgressState(nextProgress);
+      safeWriteStorage(uid, 'syllabus', nextProgress);
+    }
     if (uid) {
-      persistSyncedState(uid, { syllabusProgress: nextProgress }).catch((err) =>
-        console.error('Syllabus progress sync error:', err)
-      );
+      persistSyncedState(
+        uid,
+        isGradeA ? { gradeASyllabusProgress: nextProgress } : { syllabusProgress: nextProgress }
+      ).catch((err) => console.error('Syllabus progress sync error:', err));
     }
   };
 
   const updateSubject = (updated: Subject) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid;
-    setSubjects((prev) => {
-      const next = prev.map((s) => (s.id === updated.id ? updated : s));
-      safeWriteStorage(uid, 'subjects', next);
-      if (uid) {
-        persistSyncedState(uid, { customSubjects: next }).catch((err) =>
-          console.error('Subject update sync error:', err)
-        );
-      }
-      return next;
-    });
+    const isGradeA = inferRecordTrack(updated) === 'grade-a';
+    if (isGradeA) {
+      setGradeASubjects((prev) => {
+        const next = prev.map((s) => (s.id === updated.id ? updated : s));
+        safeWriteStorage(uid, 'grade_a_subjects', next);
+        if (uid) {
+          persistSyncedState(uid, { gradeASubjects: next }).catch((err) =>
+            console.error('Grade A subject update sync error:', err)
+          );
+        }
+        return next;
+      });
+    } else {
+      setGradeBSubjects((prev) => {
+        const next = prev.map((s) => (s.id === updated.id ? updated : s));
+        safeWriteStorage(uid, 'subjects', next);
+        if (uid) {
+          persistSyncedState(uid, { customSubjects: next }).catch((err) =>
+            console.error('Subject update sync error:', err)
+          );
+        }
+        return next;
+      });
+    }
     if (activeSubject && activeSubject.id === updated.id) {
       setActiveSubject(updated);
     }
@@ -848,25 +1096,41 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const resetSubjectsToDefault = () => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid;
-    setSubjects(INITIAL_SUBJECTS);
-    safeWriteStorage(uid, 'subjects', INITIAL_SUBJECTS);
-    if (uid) {
-      persistSyncedState(uid, { customSubjects: INITIAL_SUBJECTS }).catch((err) =>
-        console.error('Subject reset sync error:', err)
-      );
+    const isGradeA = stateRef.current.examTrack === 'grade-a';
+    if (isGradeA) {
+      setGradeASubjects(GRADE_A_INITIAL_SUBJECTS);
+      safeWriteStorage(uid, 'grade_a_subjects', GRADE_A_INITIAL_SUBJECTS);
+      if (uid) {
+        persistSyncedState(uid, { gradeASubjects: GRADE_A_INITIAL_SUBJECTS }).catch((err) =>
+          console.error('Grade A subject reset sync error:', err)
+        );
+      }
+    } else {
+      setGradeBSubjects(INITIAL_SUBJECTS);
+      safeWriteStorage(uid, 'subjects', INITIAL_SUBJECTS);
+      if (uid) {
+        persistSyncedState(uid, { customSubjects: INITIAL_SUBJECTS }).catch((err) =>
+          console.error('Subject reset sync error:', err)
+        );
+      }
     }
   };
 
   const addNote = (noteData: Omit<SubjectNote, 'id' | 'uploadedAt'>): SubjectNote => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid || '';
+    const resolvedTrack = inferRecordTrack({
+      examTrack: noteData.examTrack || stateRef.current.examTrack,
+      subjectSlug: noteData.subjectSlug
+    });
     const newNote: SubjectNote = {
       ...noteData,
+      examTrack: resolvedTrack,
       id: 'note_' + Date.now() + '_' + Math.random().toString(36).substring(7),
       userId: uid,
       uploadedAt: Date.now()
     };
 
-    setNotes((prev) => {
+    setAllNotes((prev) => {
       const next = [newNote, ...prev];
       safeWriteStorage(uid, 'notes', next);
       return next;
@@ -883,7 +1147,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const deleteNote = (id: string) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid || '';
-    setNotes((prev) => {
+    setAllNotes((prev) => {
       const next = prev.filter((n) => n.id !== id);
       safeWriteStorage(uid, 'notes', next);
       return next;
@@ -894,7 +1158,11 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const recordMistake = (data: Omit<MistakeEntry, 'id' | 'createdAt' | 'reviewCount'>) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid || '';
-    setMistakes((prev) => {
+    const resolvedTrack = inferRecordTrack({
+      examTrack: data.examTrack || stateRef.current.examTrack,
+      subjectSlug: data.subjectSlug
+    });
+    setAllMistakes((prev) => {
       const existingIdx = prev.findIndex(
         (m) => m.questionId === data.questionId && m.testId === data.testId
       );
@@ -902,6 +1170,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const newEntry: MistakeEntry = {
         ...data,
+        examTrack: resolvedTrack,
         id: 'mistake_' + Date.now() + '_' + Math.random().toString(36).substring(7),
         userId: uid,
         createdAt: Date.now(),
@@ -924,7 +1193,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateMistakeBox = (id: string, promoted: boolean) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid || '';
-    setMistakes((prev) => {
+    setAllMistakes((prev) => {
       const next = prev.map((m) => {
         if (m.id !== id) return m;
         const newBox = promoted ? Math.min(5, m.leitnerBox + 1) : 1;
@@ -954,7 +1223,7 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const deleteMistake = (id: string) => {
     const uid = currentUserIdRef.current || auth.currentUser?.uid || '';
-    setMistakes((prev) => {
+    setAllMistakes((prev) => {
       const next = prev.filter((m) => m.id !== id);
       safeWriteStorage(uid, 'mistakes', next);
       return next;
@@ -967,8 +1236,10 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const currentAuth = auth.currentUser;
     const uid = currentAuth?.uid || currentUserIdRef.current;
     const prevProfile = userProfile;
-    const prevDate = targetExamDate;
-    const prevGoal = targetScoreGoal;
+    const prevDate = gradeBTargetExamDate;
+    const prevGoal = gradeBTargetScoreGoal;
+    const prevGradeADate = gradeATargetExamDate;
+    const prevGradeAGoal = gradeATargetScoreGoal;
     const prevTs = lastAppliedTsRef.current;
 
     const nowTs = Date.now();
@@ -991,20 +1262,26 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updatedAt: nowTs
     };
 
-    // Update local state and uid-scoped cache optimistically
     setUserProfile(merged);
     safeWriteStorage(uid, 'profile', merged);
 
     if (profileData.targetExamDate) {
-      setTargetExamDateState(profileData.targetExamDate);
+      setGradeBTargetExamDateState(profileData.targetExamDate);
       safeWriteStorage(uid, 'exam_date', profileData.targetExamDate);
     }
     if (profileData.targetScoreGoal !== undefined) {
-      setTargetScoreGoalState(profileData.targetScoreGoal);
+      setGradeBTargetScoreGoalState(profileData.targetScoreGoal);
       safeWriteStorage(uid, 'score_goal', profileData.targetScoreGoal.toString());
     }
+    if (profileData.gradeATargetExamDate) {
+      setGradeATargetExamDateState(profileData.gradeATargetExamDate);
+      safeWriteStorage(uid, 'grade_a_exam_date', profileData.gradeATargetExamDate);
+    }
+    if (profileData.gradeATargetScoreGoal !== undefined) {
+      setGradeATargetScoreGoalState(profileData.gradeATargetScoreGoal);
+      safeWriteStorage(uid, 'grade_a_score_goal', profileData.gradeATargetScoreGoal.toString());
+    }
 
-    // Safely mirror public displayName & https URL photo into Firebase Auth
     if (currentAuth) {
       const authUpdates: { displayName?: string; photoURL?: string | null } = {};
       if (merged.displayName && merged.displayName.trim() !== '') {
@@ -1032,22 +1309,31 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         await persistSyncedState(uid, {
           profile: merged,
           targetExamDate: profileData.targetExamDate,
-          targetScoreGoal: profileData.targetScoreGoal
+          targetScoreGoal: profileData.targetScoreGoal,
+          gradeATargetExamDate: profileData.gradeATargetExamDate,
+          gradeATargetScoreGoal: profileData.gradeATargetScoreGoal
         });
       } catch (err) {
-        // Rollback optimistic local baseline so Profile form preserves unsaved dirty state
         lastAppliedTsRef.current = prevTs;
         setUserProfile(prevProfile);
         if (prevProfile) {
           safeWriteStorage(uid, 'profile', prevProfile);
         }
         if (profileData.targetExamDate !== undefined) {
-          setTargetExamDateState(prevDate);
+          setGradeBTargetExamDateState(prevDate);
           safeWriteStorage(uid, 'exam_date', prevDate);
         }
         if (profileData.targetScoreGoal !== undefined) {
-          setTargetScoreGoalState(prevGoal);
+          setGradeBTargetScoreGoalState(prevGoal);
           safeWriteStorage(uid, 'score_goal', prevGoal.toString());
+        }
+        if (profileData.gradeATargetExamDate !== undefined) {
+          setGradeATargetExamDateState(prevGradeADate);
+          safeWriteStorage(uid, 'grade_a_exam_date', prevGradeADate);
+        }
+        if (profileData.gradeATargetScoreGoal !== undefined) {
+          setGradeATargetScoreGoalState(prevGradeAGoal);
+          safeWriteStorage(uid, 'grade_a_score_goal', prevGradeAGoal.toString());
         }
         throw err;
       }
@@ -1057,7 +1343,10 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <SubjectContext.Provider
       value={{
+        examTrack,
+        setExamTrack,
         subjects,
+        allSubjects,
         activeSubject,
         setActiveSubject,
         targetExamDate,
@@ -1069,9 +1358,11 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         syllabusProgress,
         updateSyllabusProgress,
         notes,
+        allNotes,
         addNote,
         deleteNote,
         mistakes,
+        allMistakes,
         recordMistake,
         updateMistakeBox,
         deleteMistake,

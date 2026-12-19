@@ -1,4 +1,5 @@
 import { Subject } from '../types';
+import { GRADE_A_INITIAL_SUBJECTS } from './gradeASubjects';
 
 export const INITIAL_SUBJECTS: Subject[] = [
   // Phase 1 Subjects
@@ -332,9 +333,9 @@ export const INITIAL_SUBJECTS: Subject[] = [
 ];
 
 export function getSubjectBySlug(slug: string): Subject | undefined {
-  return INITIAL_SUBJECTS.find(s => s.slug === slug);
+  return INITIAL_SUBJECTS.find(s => s.slug === slug) || GRADE_A_INITIAL_SUBJECTS.find(s => s.slug === slug);
 }
 
 export function getSubjectById(id: string): Subject | undefined {
-  return INITIAL_SUBJECTS.find(s => s.id === id);
+  return INITIAL_SUBJECTS.find(s => s.id === id) || GRADE_A_INITIAL_SUBJECTS.find(s => s.id === id);
 }

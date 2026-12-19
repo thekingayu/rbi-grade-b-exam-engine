@@ -561,6 +561,7 @@ export function FlashcardStudyPlayer({
       const sessionPayload: FlashcardSession = {
         id: sessionId,
         userId: user.uid,
+        examTrack: deck.examTrack || (deck.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'),
         deckId: deck.id,
         deckTitle: deck.title,
         subjectId: deck.subjectId,

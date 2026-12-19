@@ -29,7 +29,16 @@ export function Layout({ user }: { user: User }) {
   const location = useLocation();
   const navigate = useNavigate();
   const currentOutlet = useOutlet();
-  const { subjects, activeSubject, setActiveSubject, userProfile, targetExamDate } = useSubject();
+  const { subjects, activeSubject, setActiveSubject, userProfile, targetExamDate, examTrack, setExamTrack } = useSubject();
+  const isGradeA = examTrack === 'grade-a';
+
+  const handleSwitchTrack = (nextTrack: 'grade-b' | 'grade-a') => {
+    if (nextTrack === examTrack) return;
+    setExamTrack(nextTrack);
+    if (location.pathname.startsWith('/subject/') || location.pathname.startsWith('/exam/') || location.pathname.startsWith('/results/')) {
+      navigate('/');
+    }
+  };
 
   const [darkMode, setDarkMode] = useState(() => {
     return (
@@ -149,7 +158,7 @@ export function Layout({ user }: { user: User }) {
             <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
               <Link to="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
                 <span className="font-heading text-xs sm:text-sm xl:text-base font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] whitespace-nowrap">
-                  RBI GRADE B
+                  {isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'}
                 </span>
                 <span className="hidden sm:inline lg:hidden xl:inline text-[#66665E] dark:text-[#A3A399]">×</span>
                 <span className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center gap-1.5 font-heading text-sm xl:text-base font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">
@@ -157,6 +166,45 @@ export function Layout({ user }: { user: User }) {
                   Engine
                 </span>
               </Link>
+
+              {/* Track Switcher: RBI Grade B vs RBI Grade A */}
+              <div
+                role="tablist"
+                aria-label="Select RBI exam track"
+                className="inline-flex items-center p-0.5 rounded-lg bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] shrink-0"
+              >
+                {([
+                  { id: 'grade-b', short: 'B', label: 'Grade B' },
+                  { id: 'grade-a', short: 'A', label: 'Grade A' }
+                ] as const).map((t) => {
+                  const active = examTrack === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSwitchTrack(t.id)}
+                      className={`relative px-1.5 sm:px-2 lg:px-1.5 xl:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'text-white dark:text-[#141413]'
+                          : 'text-[#66665E] dark:text-[#A3A399] hover:text-[#141413] dark:hover:text-[#FAF8EC]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="exam-track-pill"
+                          transition={SPRING_BOUNCY}
+                          className="absolute inset-0 rounded-md bg-[#0D47FF] dark:bg-[#ECD5FF] border border-[#141413] dark:border-[#141413]"
+                        />
+                      )}
+                      <span className="relative z-10 sm:hidden">{t.short}</span>
+                      <span className="relative z-10 hidden sm:inline lg:hidden xl:inline">{t.label}</span>
+                      <span className="relative z-10 hidden lg:inline xl:hidden">{t.short}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
               {/* Subject Switcher Dropdown */}
               <div className="relative min-w-0 max-w-full shrink">
@@ -197,7 +245,7 @@ export function Layout({ user }: { user: User }) {
                         className="absolute top-full left-0 mt-2 w-64 max-w-[85vw] rounded-xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#FAF8EC]/70 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF] p-2 z-50 origin-top-left will-change-transform"
                       >
                         <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] border-b border-[#E5E1CE] dark:border-[#2E2E2A] mb-1">
-                          Curriculum Scope
+                          {isGradeA ? 'Grade A Curriculum Scope' : 'Grade B Curriculum Scope'}
                         </div>
 
                         <motion.button
@@ -520,7 +568,7 @@ export function Layout({ user }: { user: User }) {
                 <EqualizerBars barCount={5} colorClass="bg-[#ECD5FF]" heightClass="h-4" />
                 <div className="leading-tight">
                   <span className="block font-mono text-[9px] uppercase tracking-widest text-[#A3A399]">
-                    TARGET EXAM IN
+                    {isGradeA ? 'GRADE A EXAM IN' : 'GRADE B EXAM IN'}
                   </span>
                   <span className="font-mono text-xs font-bold tabular-nums text-white">
                     {countdownText}

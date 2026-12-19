@@ -62,7 +62,7 @@ service cloud.firestore {
 
     function isValidFlashcardDeck(data) {
       return data.keys().hasAll(['userId', 'subjectId', 'subjectSlug', 'subjectName', 'title', 'topic', 'sourceFileNames', 'sourceFileTypes', 'cardCount', 'cards', 'createdAt'])
-        && data.keys().hasOnly(['userId', 'subjectId', 'subjectSlug', 'subjectName', 'title', 'topic', 'sourceFileNames', 'sourceFileTypes', 'cardCount', 'cards', 'createdAt', 'lastStudiedAt', 'bestEfficiency', 'totalSessions'])
+        && data.keys().hasOnly(['userId', 'subjectId', 'subjectSlug', 'subjectName', 'title', 'topic', 'sourceFileNames', 'sourceFileTypes', 'cardCount', 'cards', 'createdAt', 'lastStudiedAt', 'bestEfficiency', 'totalSessions', 'examTrack'])
         && data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128
         && data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128
         && data.subjectSlug is string && data.subjectSlug.size() >= 1 && data.subjectSlug.size() <= 128
@@ -76,12 +76,13 @@ service cloud.firestore {
         && data.createdAt is number && data.createdAt > 0
         && (!('lastStudiedAt' in data) || (data.lastStudiedAt is number && data.lastStudiedAt >= 0))
         && (!('bestEfficiency' in data) || (data.bestEfficiency is number && data.bestEfficiency >= 0 && data.bestEfficiency <= 100))
-        && (!('totalSessions' in data) || (data.totalSessions is number && data.totalSessions >= 0 && data.totalSessions <= 10000));
+        && (!('totalSessions' in data) || (data.totalSessions is number && data.totalSessions >= 0 && data.totalSessions <= 10000))
+        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a']);
     }
 
     function isValidFlashcardSession(data) {
       return data.keys().hasAll(['userId', 'deckId', 'deckTitle', 'subjectId', 'subjectSlug', 'subjectName', 'topic', 'mode', 'startedAt', 'completedAt', 'durationSeconds', 'totalCards', 'masteredCount', 'goodCount', 'hardCount', 'againCount', 'efficiencyScore', 'retentionRatePct', 'avgSecondsPerCard', 'weakCardIds', 'cardResults'])
-        && data.keys().hasOnly(['userId', 'deckId', 'deckTitle', 'subjectId', 'subjectSlug', 'subjectName', 'topic', 'mode', 'startedAt', 'completedAt', 'durationSeconds', 'totalCards', 'masteredCount', 'goodCount', 'hardCount', 'againCount', 'efficiencyScore', 'retentionRatePct', 'avgSecondsPerCard', 'weakCardIds', 'cardResults'])
+        && data.keys().hasOnly(['userId', 'deckId', 'deckTitle', 'subjectId', 'subjectSlug', 'subjectName', 'topic', 'mode', 'startedAt', 'completedAt', 'durationSeconds', 'totalCards', 'masteredCount', 'goodCount', 'hardCount', 'againCount', 'efficiencyScore', 'retentionRatePct', 'avgSecondsPerCard', 'weakCardIds', 'cardResults', 'examTrack'])
         && data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128
         && data.deckId is string && data.deckId.size() >= 1 && data.deckId.size() <= 128
         && data.deckTitle is string && data.deckTitle.size() >= 1 && data.deckTitle.size() <= 240
@@ -102,7 +103,8 @@ service cloud.firestore {
         && data.retentionRatePct is number && data.retentionRatePct >= 0 && data.retentionRatePct <= 100
         && data.avgSecondsPerCard is number && data.avgSecondsPerCard >= 0 && data.avgSecondsPerCard <= 3600
         && data.weakCardIds is list && data.weakCardIds.size() <= 60
-        && data.cardResults is list && data.cardResults.size() >= 1 && data.cardResults.size() <= 60;
+        && data.cardResults is list && data.cardResults.size() >= 1 && data.cardResults.size() <= 60
+        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a']);
     }
 
     match /flashcardDecks/{deckId} {
