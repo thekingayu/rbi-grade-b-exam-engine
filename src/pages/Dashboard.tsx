@@ -219,10 +219,10 @@ export function Dashboard({ user }: { user: User }) {
           <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#66665E] dark:text-[#A3A399] mb-1.5 sm:mb-2">
             RESERVE BANK OF INDIA · {isGradeA ? `GRADE A (GENERAL) ${targetYear}` : `OFFICER CADRE ${targetYear}`} · {daysRemaining} DAYS TO EXAM
           </p>
-          <h1 className="text-2xl sm:text-5xl font-heading font-black text-[#141413] dark:text-[#FAF8EC] tracking-tight leading-[1.08]">
+          <h1 className="text-[28px] sm:text-5xl font-heading font-black text-[#141413] dark:text-[#FAF8EC] tracking-tight leading-[1.08]">
             Welcome back, <span className="font-editorial-italic text-[#0D47FF] dark:text-[#ECD5FF] font-normal">{displayName.split(' ')[0]}.</span>
           </h1>
-          <p className="text-[#55554F] dark:text-[#A3A399] text-xs sm:text-base font-normal mt-1.5 sm:mt-2 max-w-2xl">
+          <p className="text-[#55554F] dark:text-[#A3A399] text-[13px] sm:text-base font-normal mt-1.5 sm:mt-2 max-w-2xl leading-relaxed">
             {isGradeA
               ? 'Centralized preparation telemetry across Paper 1 (Objective CBT) and Paper 2 (Descriptive English Writing).'
               : 'Centralized preparation telemetry across all Phase 1 and Phase 2 curriculum verticals.'}
@@ -288,7 +288,7 @@ export function Dashboard({ user }: { user: User }) {
       <motion.div whileHover={{ y: -3, scale: 1.006 }} whileTap={{ scale: 0.985 }} transition={SPRING_BOUNCY}>
         <Link
           to="/syllabus"
-          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-[#ECD5FF] border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] hover:shadow-[5px_5px_0px_#141413] text-[#141413] transition-shadow"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 py-3.5 sm:px-5 rounded-2xl bg-[#ECD5FF] border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] hover:shadow-[5px_5px_0px_#141413] text-[#141413] transition-shadow"
         >
           <div className="flex items-center gap-3">
             <Compass className="w-5 h-5 text-[#141413] shrink-0 transition-transform duration-300 group-hover:rotate-45" />
@@ -414,14 +414,14 @@ export function Dashboard({ user }: { user: User }) {
             </div>
             <Link
               to={isGradeA ? '/new?fullMock=gradeAPaper1' : '/new?fullMock=phase1'}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] dark:shadow-[3px_3px_0px_#ECD5FF] transition-all whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] dark:shadow-[3px_3px_0px_#ECD5FF] transition-all whitespace-nowrap shrink-0"
             >
               <span>{isGradeA ? 'Full Paper 1 Mock (170 Qs)' : 'Full Phase 1 Mock (200 Qs)'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
+          <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-6">
             {phase1Subjects.map(sub => (
               <MotionStaggerItem key={sub.id} className="h-full">
                 <SubjectCard subject={sub} tests={tests} />
@@ -442,14 +442,14 @@ export function Dashboard({ user }: { user: User }) {
             </div>
             <Link
               to={isGradeA ? '/new?fullMock=gradeAPaper2' : '/new?fullMock=phase2'}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] transition-all whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] transition-all whitespace-nowrap shrink-0"
             >
               <span>{isGradeA ? 'Full Paper 2 Mock (30 Marks)' : 'Full Phase 2 Mock (300 Marks)'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
             {phase2Subjects.map(sub => (
               <MotionStaggerItem key={sub.id} className="h-full">
                 <SubjectCard subject={sub} tests={tests} />
@@ -619,21 +619,21 @@ export function Dashboard({ user }: { user: User }) {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 sm:gap-5 shrink-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3 sm:gap-5 pt-2.5 md:pt-0 border-t md:border-t-0 border-[#E5E1CE]/60 dark:border-[#2E2E2A]/60 shrink-0 w-full md:w-auto">
                       {test.status === 'completed' && (
-                        <div className="text-left md:text-right">
+                        <div className="flex items-baseline justify-between sm:block sm:text-left md:text-right">
                           <span className="text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] block">Score</span>
                           <span className="text-xl sm:text-2xl font-heading font-black tabular-nums text-[#141413] dark:text-[#FAF8EC]">
                             {pct}%
                           </span>
                         </div>
                       )}
-                      <div className="flex items-center gap-2">
+                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                         {test.status === 'completed' ? (
                           <button
                             onClick={() => handleReattempt(test)}
                             disabled={!!reattemptingId || !test.questions || test.questions.length === 0}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border border-[#141413] shadow-[2px_2px_0px_#141413] cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border border-[#141413] shadow-[2px_2px_0px_#141413] cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
                             title="Reattempt this exact exam freshly"
                           >
                             {reattemptingId === test.id ? (
@@ -647,14 +647,14 @@ export function Dashboard({ user }: { user: User }) {
                           <button
                             type="button"
                             onClick={() => openTerminateModal(test)}
-                            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 cursor-pointer"
+                            className="px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 cursor-pointer"
                           >
                             Terminate
                           </button>
                         )}
                         <Link
                           to={test.status === 'completed' ? `/results/${test.id}` : `/exam/${test.id}`}
-                          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border border-[#141413] cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center px-4 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border border-[#141413] cursor-pointer whitespace-nowrap"
                         >
                           {test.status === 'completed' ? 'View Results' : 'Resume'}
                         </Link>

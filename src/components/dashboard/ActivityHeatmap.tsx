@@ -62,8 +62,12 @@ export function ActivityHeatmap({ tests, streakDays }: ActivityHeatmapProps) {
         </div>
       </div>
 
+      <div className="sm:hidden text-[11px] font-mono text-[#66665E] dark:text-[#A3A399] mb-2">
+        Swipe heatmap horizontally →
+      </div>
+
       {/* Grid */}
-      <div className="overflow-x-auto pb-2 no-scrollbar">
+      <div className="overflow-x-auto pb-2 no-scrollbar overscroll-x-contain">
         <div className="min-w-[520px]">
           <div className="grid grid-flow-col grid-rows-7 gap-1.5 sm:gap-2">
             {days.map((d, index) => {

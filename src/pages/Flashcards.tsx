@@ -990,7 +990,7 @@ export function Flashcards({ user }: { user: User }) {
             {/* Left Column: Subject Selector + Multimodal File Upload Dropzone */}
             <div className="lg:col-span-7 space-y-5">
               {/* Step 1: Select Subject */}
-              <div className="rounded-3xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#FAF8EC]/60 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF] p-5 sm:p-6 space-y-4">
+              <div className="rounded-3xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#FAF8EC]/60 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF] p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#0D47FF] dark:text-[#ECD5FF]">
@@ -1267,13 +1267,13 @@ export function Flashcards({ user }: { user: User }) {
                       {cardCount} Cards
                     </span>
                   </div>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[8, 12, 16, 20].map((cnt) => (
                       <button
                         key={cnt}
                         type="button"
                         onClick={() => setCardCount(cnt)}
-                        className={`py-2.5 rounded-xl font-mono text-xs font-bold border-[1.5px] transition-all cursor-pointer tabular-nums ${
+                        className={`py-2.5 min-h-[42px] rounded-xl font-mono text-xs font-bold border-[1.5px] transition-all cursor-pointer tabular-nums ${
                           cardCount === cnt
                             ? 'bg-[#141413] text-[#FAF8EC] dark:bg-[#ECD5FF] dark:text-[#141413] border-[#141413] shadow-[2px_2px_0px_#0D47FF]'
                             : 'bg-[#FAF8EC] dark:bg-[#141413] text-[#66665E] dark:text-[#A3A399] border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413]'

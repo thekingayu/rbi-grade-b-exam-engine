@@ -927,13 +927,13 @@ export function NewTest({ user }: { user: User }) {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
                 {(['Easy', 'Moderate', 'Hard'] as const).map(diff => (
                   <button
                     key={diff}
                     type="button"
                     onClick={() => setFullPhaseConfig({ ...fullPhaseConfig, difficulty: diff })}
-                    className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                    className={`py-2 px-1.5 min-h-[40px] rounded-lg text-xs font-bold transition-all cursor-pointer border whitespace-nowrap ${
                       fullPhaseConfig.difficulty === diff
                         ? diff === 'Hard'
                           ? 'bg-[#141413] dark:bg-[#FFD426] text-[#FAF8EC] dark:text-[#141413] border-[#141413] dark:border-[#FFD426]'
@@ -941,7 +941,14 @@ export function NewTest({ user }: { user: User }) {
                         : 'bg-[#FAF8EC] dark:bg-[#141413] text-[#40403B] dark:text-[#A3A399] border-[#E5E1CE] dark:border-[#2E2E2A]'
                     }`}
                   >
-                    {diff === 'Hard' ? 'Hard (Extreme)' : diff}
+                    {diff === 'Hard' ? (
+                      <>
+                        <span className="sm:hidden">Hard</span>
+                        <span className="hidden sm:inline">Hard (Extreme)</span>
+                      </>
+                    ) : (
+                      diff
+                    )}
                   </button>
                 ))}
               </div>

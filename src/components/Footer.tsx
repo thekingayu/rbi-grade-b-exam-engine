@@ -18,8 +18,8 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-auto relative z-20 border-t border-[#E5E1CE] dark:border-[#2E2E2A] bg-[#FAF8EC] dark:bg-[#141413] text-[#141413] dark:text-[#FAF8EC] pb-20 lg:pb-16 transition-colors duration-300">
-      <MotionSection className="max-w-7xl mx-auto px-4 sm:px-8 py-5 sm:py-10 lg:py-12">
+    <footer className="mt-auto relative z-20 border-t border-[#E5E1CE] dark:border-[#2E2E2A] bg-[#FAF8EC] dark:bg-[#141413] text-[#141413] dark:text-[#FAF8EC] pb-24 lg:pb-16 transition-colors duration-300">
+      <MotionSection className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 lg:py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-8 lg:gap-10 pb-4 sm:pb-8 border-b border-[#E5E1CE] dark:border-[#2E2E2A]">
           {/* Column 1: Wordmark & Architecture summary */}
           <div className="md:col-span-5 space-y-2 sm:space-y-4">

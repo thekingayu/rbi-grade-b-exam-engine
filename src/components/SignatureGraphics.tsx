@@ -482,7 +482,7 @@ export function RailwayTimeline({
   return (
     <div className="w-full py-4 select-none">
       {/* Labels row */}
-      <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] mb-4 px-1 gap-2">
+      <div className="flex items-start sm:items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-wide sm:tracking-wider text-[#66665E] dark:text-[#A3A399] mb-4 px-0.5 sm:px-1 gap-2">
         {milestones.map((m, idx) => (
           <div
             key={idx}
@@ -494,8 +494,9 @@ export function RailwayTimeline({
                   : 'text-center'
             }
           >
-            <span className="font-bold text-[#141413] dark:text-[#FAF8EC]">{m.label}</span>
+            <span className="font-bold text-[#141413] dark:text-[#FAF8EC] block sm:inline leading-tight">{m.label}</span>
             <span className="hidden sm:inline"> · {m.caption}</span>
+            <span className="block sm:hidden text-[9px] text-[#66665E] dark:text-[#A3A399] mt-0.5">{m.caption}</span>
           </div>
         ))}
       </div>
@@ -586,10 +587,10 @@ export function DiagonalMarquee() {
   ];
 
   return (
-    <div className="relative w-full overflow-hidden py-10 sm:py-14 select-none pointer-events-none">
+    <div className="relative w-full overflow-hidden py-8 sm:py-14 select-none pointer-events-none">
       {/* Ribbon 1: Soft Lavender with crisp ink borders tilted -2.2deg */}
-      <div className="-mx-8 -rotate-[2.2deg] bg-[#ECD5FF] border-y-[1.5px] border-[#141413] text-[#141413] py-2.5 overflow-hidden">
-        <div className="animate-marquee-left gpu-layer items-center gap-8 font-mono text-[11px] sm:text-xs font-bold tracking-widest uppercase whitespace-nowrap">
+      <div className="-mx-4 sm:-mx-8 -rotate-[2.2deg] bg-[#ECD5FF] border-y-[1.5px] border-[#141413] text-[#141413] py-2 sm:py-2.5 overflow-hidden">
+        <div className="animate-marquee-left gpu-layer items-center gap-8 font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase whitespace-nowrap">
           {[...lavenderItems, ...lavenderItems].map((txt, idx) => (
             <span key={idx} className="inline-flex items-center gap-8">
               <span>{txt}</span>
@@ -600,8 +601,8 @@ export function DiagonalMarquee() {
       </div>
 
       {/* Ribbon 2: Charcoal Ink tilted +2.2deg */}
-      <div className="-mx-8 -mt-4 rotate-[2.2deg] bg-[#141413] border-y-[1.5px] border-[#FAF8EC]/25 text-[#FAF8EC] py-2.5 overflow-hidden shadow-md">
-        <div className="animate-marquee-right gpu-layer items-center gap-8 font-mono text-[11px] sm:text-xs font-bold tracking-widest uppercase whitespace-nowrap">
+      <div className="-mx-4 sm:-mx-8 -mt-3 sm:-mt-4 rotate-[2.2deg] bg-[#141413] border-y-[1.5px] border-[#FAF8EC]/25 text-[#FAF8EC] py-2 sm:py-2.5 overflow-hidden shadow-md">
+        <div className="animate-marquee-right gpu-layer items-center gap-8 font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase whitespace-nowrap">
           {[...charcoalItems, ...charcoalItems].map((txt, idx) => (
             <span key={idx} className="inline-flex items-center gap-8">
               <span>{txt}</span>
@@ -613,7 +614,7 @@ export function DiagonalMarquee() {
 
       {/* Center Rotating Circular Seal Emblem overlapping the X-intersection */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#FFFFFF] border-[2px] border-[#141413] shadow-[3px_3px_0px_#141413] flex items-center justify-center relative">
+        <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-[#FFFFFF] border-[2px] border-[#141413] shadow-[3px_3px_0px_#141413] flex items-center justify-center relative">
           {/* Outer rotating circular typography */}
           <svg viewBox="0 0 100 100" className="w-full h-full p-1 animate-spin-slow">
             <defs>

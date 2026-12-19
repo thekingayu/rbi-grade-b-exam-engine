@@ -61,7 +61,7 @@ export const Glass3DCard: React.FC<Glass3DCardProps> = ({
         } as React.CSSProperties
       }
     >
-      <div className={clsx('u3d-card flex flex-col justify-between p-6 sm:p-7', minHeightClass)}>
+      <div className={clsx('u3d-card flex flex-col justify-between p-4 sm:p-6 md:p-7', minHeightClass)}>
         {/* 5-Layer Concentric 3D Floating Circles (Top-Right Signature Motif) */}
         <div className="u3d-logo" aria-hidden="true">
           <span className="u3d-circle u3d-circle1" />
@@ -75,20 +75,20 @@ export const Glass3DCard: React.FC<Glass3DCardProps> = ({
         <div className="u3d-glass" aria-hidden="true" />
 
         {/* Foreground Elevated Content */}
-        <div className="u3d-content space-y-3">
-          <div className="pr-24 sm:pr-28 min-w-0">
+        <div className="u3d-content space-y-2.5 sm:space-y-3">
+          <div className="pr-[76px] sm:pr-28 min-w-0">
             {kicker && (
               <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#5C5A52] dark:text-[#B8B3A6] truncate">
                 {kicker}
               </p>
             )}
-            <h3 className="font-heading font-black text-lg sm:text-xl leading-snug text-[#141413] dark:text-[#FAF8EC] mt-1 group-hover:text-[#0D47FF] dark:group-hover:text-[#ECD5FF] transition-colors line-clamp-2">
+            <h3 className="font-heading font-black text-base sm:text-xl leading-snug text-[#141413] dark:text-[#FAF8EC] mt-1 group-hover:text-[#0D47FF] dark:group-hover:text-[#ECD5FF] transition-colors line-clamp-2">
               {title}
             </h3>
           </div>
 
           {description && (
-            <p className="text-xs sm:text-[13px] text-[#4A4942] dark:text-[#C5C0B4] leading-relaxed line-clamp-2 pr-4">
+            <p className="text-xs sm:text-[13px] text-[#4A4942] dark:text-[#C5C0B4] leading-relaxed line-clamp-2 pr-2 sm:pr-4">
               {description}
             </p>
           )}

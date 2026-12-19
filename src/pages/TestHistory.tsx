@@ -260,14 +260,14 @@ export function TestHistory({ user }: { user: User }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           {selectedForCompare.length === 2 && (
             <motion.button
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => setShowCompareModal(true)}
-              className="w-full sm:w-auto min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="col-span-2 sm:col-span-1 w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <GitCompare className="w-3.5 h-3.5 shrink-0" />
               <span>Compare Selected (2)</span>
@@ -276,16 +276,17 @@ export function TestHistory({ user }: { user: User }) {
 
           <button
             onClick={() => setShowReassignModal(true)}
-            className="flex-1 sm:flex-initial min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FFFFFF] dark:bg-[#1C1C1A] hover:border-[#141413] dark:hover:border-[#ECD5FF] text-[#141413] dark:text-[#FAF8EC] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+            className="min-h-[42px] sm:min-h-[38px] px-3 py-2 rounded-xl text-xs font-bold bg-[#FFFFFF] dark:bg-[#1C1C1A] hover:border-[#141413] dark:hover:border-[#ECD5FF] text-[#141413] dark:text-[#FAF8EC] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5 shrink-0" />
-            <span>Reassign Legacy Tests</span>
+            <span className="sm:hidden">Reassign</span>
+            <span className="hidden sm:inline">Reassign Legacy Tests</span>
           </button>
 
           <motion.button
             whileTap={{ scale: 0.96 }}
             onClick={handleExportCSV}
-            className="flex-1 sm:flex-initial min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border-[1.5px] border-[#141413] shadow-[2px_2px_0px_#141413] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+            className="min-h-[42px] sm:min-h-[38px] px-3 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border-[1.5px] border-[#141413] shadow-[2px_2px_0px_#141413] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
             <span>Export CSV</span>
@@ -450,11 +451,11 @@ export function TestHistory({ user }: { user: User }) {
 
                   <div className="flex items-center justify-end gap-2.5 w-full md:w-auto shrink-0 pt-2.5 md:pt-0 border-t md:border-t-0 border-[#E5E1CE]/60 dark:border-[#2E2E2A]/60">
                     {test.status === 'completed' ? (
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                         <button
                           onClick={() => handleReattempt(test)}
                           disabled={!!reattemptingId || !test.questions || test.questions.length === 0}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border border-[#141413] shadow-[2px_2px_0px_#141413] cursor-pointer disabled:opacity-50 transition-colors whitespace-nowrap"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border border-[#141413] shadow-[2px_2px_0px_#141413] cursor-pointer disabled:opacity-50 transition-colors whitespace-nowrap"
                           title="Start this exact paper again with fresh blank answers"
                         >
                           {reattemptingId === test.id ? (
@@ -466,23 +467,23 @@ export function TestHistory({ user }: { user: User }) {
                         </button>
                         <Link
                           to={`/results/${test.id}`}
-                          className="flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold bg-[#FAF8EC] dark:bg-[#141413] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:bg-[#0D47FF] hover:text-white hover:border-[#141413] text-[#141413] dark:text-[#FAF8EC] transition-colors whitespace-nowrap"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-[#FAF8EC] dark:bg-[#141413] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:bg-[#0D47FF] hover:text-white hover:border-[#141413] text-[#141413] dark:text-[#FAF8EC] transition-colors whitespace-nowrap"
                         >
                           View Report
                         </Link>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => openTerminateModal(test)}
-                          className="flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 cursor-pointer"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 cursor-pointer"
                         >
                           Terminate
                         </button>
                         <Link
                           to={`/exam/${test.id}`}
-                          className="flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border border-[#141413] shadow-[2px_2px_0px_#141413]"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border border-[#141413] shadow-[2px_2px_0px_#141413]"
                         >
                           Resume
                         </Link>

@@ -113,7 +113,7 @@ export function SubjectCard({ subject, tests }: SubjectCardProps) {
       description={subject.description}
       ctaLabel="Workbench"
       onCardClick={() => navigate(`/subject/${subject.slug}`)}
-      minHeightClass="min-h-[328px]"
+      minHeightClass="min-h-[256px] sm:min-h-[328px]"
       actions={[
         {
           label: `Start ${subject.name} Mock`,

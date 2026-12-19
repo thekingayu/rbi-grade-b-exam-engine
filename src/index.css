@@ -540,6 +540,54 @@ html {
   box-shadow: rgba(0, 0, 0, 0.5) -6px 8px 16px 0px;
 }
 
+@media (max-width: 639px) {
+  .u3d-card {
+    border-radius: 26px;
+    min-height: 248px;
+  }
+
+  .u3d-glass {
+    inset: 6px;
+    border-radius: 22px;
+    border-top-right-radius: 75%;
+  }
+
+  .u3d-circle1 {
+    width: 102px;
+    top: 5px;
+    right: 5px;
+  }
+
+  .u3d-circle2 {
+    width: 84px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .u3d-circle3 {
+    width: 66px;
+    top: 12px;
+    right: 12px;
+  }
+
+  .u3d-circle4 {
+    width: 50px;
+    top: 16px;
+    right: 16px;
+  }
+
+  .u3d-circle5 {
+    width: 36px;
+    top: 20px;
+    right: 20px;
+  }
+
+  .u3d-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .u3d-parent:hover .u3d-card {
     transform: rotate3d(1, 1, 0, 18deg);

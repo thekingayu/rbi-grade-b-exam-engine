@@ -182,14 +182,14 @@ export function CrossSubjectCharts({ subjects, tests }: CrossSubjectChartsProps)
               Cross-disciplinary mastery comparison
             </p>
           </div>
-          <span className="text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
+          <span className="hidden sm:inline text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
             360° DIAGNOSTIC
           </span>
         </div>
 
         <div className="flex-1 min-h-0 relative">
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={radarData} outerRadius="68%">
+            <RadarChart data={radarData} outerRadius="66%">
               <PolarGrid stroke="rgba(148, 143, 128, 0.25)" />
               <PolarAngleAxis dataKey="subject" tick={{ fill: CHART_TEXT, fontSize: 10, fontWeight: 600 }} />
               <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
@@ -233,7 +233,7 @@ export function CrossSubjectCharts({ subjects, tests }: CrossSubjectChartsProps)
               Distribution across core theory and current circulars
             </p>
           </div>
-          <span className="text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
+          <span className="hidden sm:inline text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
             COMPOSITION
           </span>
         </div>
@@ -307,7 +307,7 @@ export function CrossSubjectCharts({ subjects, tests }: CrossSubjectChartsProps)
               Allotted duration utilized per mock attempt
             </p>
           </div>
-          <span className="text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
+          <span className="hidden sm:inline text-[10px] font-mono font-bold text-[#66665E] dark:text-[#A3A399] uppercase tracking-widest shrink-0">
             PACING
           </span>
         </div>
