@@ -153,15 +153,15 @@ export function Layout({ user }: { user: User }) {
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Clean 3-Zone Editorial Header */}
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#E5E1CE] dark:border-[#2E2E2A] bg-[#FAF8EC]/92 dark:bg-[#141413]/92 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-5 xl:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 lg:gap-3 xl:gap-5">
-            {/* ZONE 1: Brand Lockup & Subject Scope Dropdown */}
-            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
+          <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 lg:gap-4 xl:gap-6">
+            {/* ZONE 1: Brand Lockup, Track Switcher & Subject Scope Dropdown */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-2 xl:gap-3 shrink-0">
               <Link to="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
-                <span className="font-heading text-xs sm:text-sm xl:text-base font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] whitespace-nowrap">
+                <span className="font-heading text-[11px] sm:text-sm xl:text-[15px] font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] whitespace-nowrap">
                   {isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'}
                 </span>
-                <span className="hidden sm:inline lg:hidden xl:inline text-[#66665E] dark:text-[#A3A399]">×</span>
-                <span className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center gap-1.5 font-heading text-sm xl:text-base font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">
+                <span className="hidden 2xl:inline text-[#66665E] dark:text-[#A3A399]">×</span>
+                <span className="hidden 2xl:inline-flex items-center gap-1.5 font-heading text-base font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">
                   <BookOpen className="w-4 h-4 transition-transform group-hover:scale-110" />
                   Engine
                 </span>
@@ -185,7 +185,7 @@ export function Layout({ user }: { user: User }) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleSwitchTrack(t.id)}
-                      className={`relative px-1.5 sm:px-2 lg:px-1.5 xl:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`relative px-1.5 sm:px-2 lg:px-1.5 xl:px-2 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         active
                           ? 'text-white dark:text-[#141413]'
                           : 'text-[#66665E] dark:text-[#A3A399] hover:text-[#141413] dark:hover:text-[#FAF8EC]'
@@ -207,24 +207,25 @@ export function Layout({ user }: { user: User }) {
               </div>
 
               {/* Subject Switcher Dropdown */}
-              <div className="relative min-w-0 max-w-full shrink">
+              <div className="relative shrink-0">
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   transition={SPRING_TACTILE}
                   onClick={() => setShowSubjectMenu(!showSubjectMenu)}
-                  className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[11px] sm:text-xs font-bold bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer w-full max-w-[104px] sm:max-w-[170px] lg:max-w-[138px] xl:max-w-[178px] overflow-hidden"
+                  className="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 h-8 sm:h-9 rounded-lg text-[11px] sm:text-xs font-bold bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer sm:max-w-[144px] lg:max-w-[116px] xl:max-w-[142px] 2xl:max-w-[152px] whitespace-nowrap"
                   aria-expanded={showSubjectMenu}
                   aria-label="Switch subject scope"
+                  title={activeSubject ? activeSubject.name : 'All Subjects'}
                 >
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: activeColor }}
                   />
-                  <span className="min-w-0 flex-1 truncate text-left text-[#141413] dark:text-[#FAF8EC]">
+                  <span className="hidden sm:inline min-w-0 truncate text-left text-[#141413] dark:text-[#FAF8EC]">
                     {activeSubject ? activeSubject.name : 'All Subjects'}
                   </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#66665E] dark:text-[#A3A399] shrink-0 transition-transform duration-200 ${
+                    className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#66665E] dark:text-[#A3A399] shrink-0 transition-transform duration-200 ${
                       showSubjectMenu ? 'rotate-180' : ''
                     }`}
                   />
@@ -310,7 +311,7 @@ export function Layout({ user }: { user: User }) {
             </div>
 
             {/* ZONE 2: Clean Flat Editorial Navigation Links with shared layoutId underline */}
-            <nav className="hidden lg:flex items-center gap-2.5 xl:gap-5 shrink-0 min-w-0">
+            <nav className="hidden lg:flex items-center gap-2.5 xl:gap-4 shrink-0">
               {navItems.map((item) => {
                 const active = isNavActive(item);
                 return (
@@ -319,10 +320,11 @@ export function Layout({ user }: { user: User }) {
                     whileHover={{ y: -1.5 }}
                     whileTap={{ scale: 0.96 }}
                     transition={SPRING_TACTILE}
+                    className="shrink-0"
                   >
                     <Link
                       to={item.path}
-                      className={`relative py-2 text-[11px] xl:text-xs font-mono uppercase tracking-wide xl:tracking-wider whitespace-nowrap transition-colors block ${
+                      className={`relative py-2 text-[10.5px] xl:text-[11px] font-mono uppercase tracking-normal xl:tracking-wide whitespace-nowrap transition-colors block ${
                         active
                           ? 'text-[#141413] dark:text-[#ECD5FF] font-bold'
                           : 'text-[#66665E] dark:text-[#A3A399] hover:text-[#141413] dark:hover:text-white font-semibold'
@@ -343,7 +345,7 @@ export function Layout({ user }: { user: User }) {
             </nav>
 
             {/* ZONE 3: Action Utilities & Profile */}
-            <div className="flex items-center gap-1 sm:gap-1.5 xl:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <Link
                 to="/flashcards"
                 className={`lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center border transition-colors shrink-0 ${
@@ -362,12 +364,12 @@ export function Layout({ user }: { user: User }) {
                 whileTap={{ scale: 0.88 }}
                 transition={SPRING_BOUNCY}
                 onClick={() => setShowCommandPalette(true)}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 h-8 sm:h-9 rounded-lg bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 text-xs font-mono text-[#66665E] dark:text-[#A3A399] cursor-pointer"
+                className="flex items-center justify-center gap-1.5 w-8 h-8 sm:w-9 sm:h-9 2xl:w-auto 2xl:px-2.5 rounded-lg bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 text-xs font-mono text-[#66665E] dark:text-[#A3A399] cursor-pointer shrink-0"
                 title="Command Palette (Ctrl/Cmd+K)"
                 aria-label="Open quick navigation palette"
               >
                 <Search className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">⌘K</span>
+                <span className="hidden 2xl:inline">⌘K</span>
               </motion.button>
 
               <motion.button
@@ -375,7 +377,7 @@ export function Layout({ user }: { user: User }) {
                 whileTap={{ scale: 0.88 }}
                 transition={SPRING_BOUNCY}
                 onClick={() => setShowPomodoro(!showPomodoro)}
-                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center border transition-colors cursor-pointer ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
                   showPomodoro
                     ? 'bg-[#FFD426] text-[#141413] border-[#141413]'
                     : 'bg-[#F3F0E0] dark:bg-[#1C1C1A] border-[#E5E1CE] dark:border-[#2E2E2A] text-[#141413] dark:text-[#FAF8EC] hover:border-[#141413]'
@@ -391,22 +393,23 @@ export function Layout({ user }: { user: User }) {
                 whileTap={{ scale: 0.86, rotate: 24 }}
                 transition={SPRING_BOUNCY}
                 onClick={() => setDarkMode(!darkMode)}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer shrink-0"
                 aria-label="Toggle dark mode"
               >
                 {darkMode ? <Sun className="w-4 h-4 text-[#FFD426]" /> : <Moon className="w-4 h-4 text-[#141413]" />}
               </motion.button>
 
               {/* Profile Link */}
-              <motion.div whileHover={{ y: -2, scale: 1.03 }} whileTap={{ scale: 0.92 }} transition={SPRING_BOUNCY}>
+              <motion.div whileHover={{ y: -2, scale: 1.03 }} whileTap={{ scale: 0.92 }} transition={SPRING_BOUNCY} className="shrink-0">
                 <Link
                   to="/profile"
-                  className={`flex items-center gap-2 pl-1 pr-1 xl:pl-1.5 xl:pr-2.5 h-8 sm:h-9 rounded-lg border transition-colors shrink-0 ${
+                  className={`flex items-center justify-center gap-2 p-1 h-8 w-8 sm:h-9 sm:w-9 rounded-lg border transition-colors shrink-0 ${
                     location.pathname === '/profile'
                       ? 'bg-[#0D47FF] border-[#141413] dark:border-[#FAF8EC]/60 text-white shadow-[2px_2px_0px_#141413] dark:shadow-[2px_2px_0px_#FFD426]'
                       : 'bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[#E5E1CE] dark:border-[#2E2E2A] text-[#141413] dark:text-[#FAF8EC] hover:border-[#0D47FF] dark:hover:border-[#0D47FF]'
                   }`}
-                  title="Officer Dossier & Lanyard Pass"
+                  title={`Officer Dossier — ${currentDisplayName}`}
+                  aria-label="Open profile"
                 >
                   <div
                     className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center font-bold text-xs overflow-hidden shrink-0 ${
@@ -425,9 +428,6 @@ export function Layout({ user }: { user: User }) {
                       <span>{currentDisplayName.charAt(0).toUpperCase()}</span>
                     )}
                   </div>
-                  <span className="hidden xl:inline text-xs font-bold truncate max-w-[88px]">
-                    {currentDisplayName.split(' ')[0]}
-                  </span>
                 </Link>
               </motion.div>
 
@@ -437,11 +437,11 @@ export function Layout({ user }: { user: User }) {
                 whileTap={{ scale: 0.9 }}
                 transition={SPRING_BOUNCY}
                 onClick={() => signOut(auth)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2 xl:px-2.5 h-8 sm:h-9 rounded-lg text-xs font-bold text-[#141413] dark:text-[#FAF8EC] bg-[#F3F0E0] dark:bg-[#1C1C1A] hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 border border-[#E5E1CE] dark:border-[#2E2E2A] transition-colors cursor-pointer shrink-0"
+                className="hidden sm:inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs font-bold text-[#141413] dark:text-[#FAF8EC] bg-[#F3F0E0] dark:bg-[#1C1C1A] hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 border border-[#E5E1CE] dark:border-[#2E2E2A] transition-colors cursor-pointer shrink-0"
                 title="Sign Out"
+                aria-label="Sign Out"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden xl:inline">Sign Out</span>
               </motion.button>
             </div>
           </div>
