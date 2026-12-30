@@ -10,6 +10,7 @@ import {
 import { Link } from 'react-router-dom';
 import { SYLLABUS_SECTIONS } from './Syllabus';
 import { GRADE_A_SYLLABUS_SECTIONS } from '../data/gradeASubjects';
+import { SEBI_SYLLABUS_SECTIONS } from '../data/sebiSubjects';
 import { calculateDaysRemaining } from '../utils/date';
 import { FuturisticSpinner } from '../components/FuturisticLoader';
 import { OfficerLanyardPass, downloadOfficerPassSVG } from '../components/SignatureGraphics';
@@ -83,6 +84,7 @@ export function Profile({ user }: { user: User }) {
     examTrack
   } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
 
   const [displayName, setDisplayName] = useState(
     userProfile?.displayName || user.displayName || user.email?.split('@')[0] || 'Cadre Officer'
@@ -163,31 +165,43 @@ export function Profile({ user }: { user: User }) {
   const daysRemaining = calculateDaysRemaining(tempExamDate);
 
   const syllabusSummary = useMemo(() => {
-    const activeSections = isGradeA ? GRADE_A_SYLLABUS_SECTIONS : SYLLABUS_SECTIONS;
+    const activeSections = isSebi
+      ? SEBI_SYLLABUS_SECTIONS
+      : isGradeA
+        ? GRADE_A_SYLLABUS_SECTIONS
+        : SYLLABUS_SECTIONS;
     const sections = activeSections.map((sec) => {
       const total = sec.topics.length;
       const done = sec.topics.filter((t) => Boolean(syllabusProgress[t.id])).length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
       const shortLabel =
-        sec.subjectSlug === 'general-awareness' || sec.subjectSlug === 'grade-a-ga'
+        sec.subjectSlug === 'general-awareness' || sec.subjectSlug === 'grade-a-ga' || sec.subjectSlug === 'sebi-ga'
           ? 'Gen. Awareness'
-          : sec.subjectSlug === 'reasoning' || sec.subjectSlug === 'grade-a-reasoning'
+          : sec.subjectSlug === 'reasoning' || sec.subjectSlug === 'grade-a-reasoning' || sec.subjectSlug === 'sebi-reasoning'
             ? 'Reasoning'
-            : sec.subjectSlug === 'english' || sec.subjectSlug === 'grade-a-english'
+            : sec.subjectSlug === 'english' || sec.subjectSlug === 'grade-a-english' || sec.subjectSlug === 'sebi-english'
               ? 'English'
-              : sec.subjectSlug === 'quant' || sec.subjectSlug === 'grade-a-quant'
+              : sec.subjectSlug === 'quant' || sec.subjectSlug === 'grade-a-quant' || sec.subjectSlug === 'sebi-quant'
                 ? 'Quant'
-                : sec.subjectSlug === 'grade-a-english-writing'
+                : sec.subjectSlug === 'grade-a-english-writing' || sec.subjectSlug === 'sebi-english-writing'
                   ? 'English Writing'
-                  : sec.subjectSlug === 'esi'
-                    ? 'ESI'
-                    : sec.subjectSlug === 'finance'
-                      ? 'Finance'
-                      : sec.subjectSlug === 'management'
-                        ? 'Management'
-                        : sec.subjectSlug === 'fm'
-                          ? 'Finance & Mgmt'
-                          : sec.title;
+                  : sec.subjectSlug === 'sebi-commerce'
+                    ? 'Commerce & Acct.'
+                    : sec.subjectSlug === 'sebi-costing'
+                      ? 'Costing'
+                      : sec.subjectSlug === 'sebi-companies-act'
+                        ? 'Companies Act'
+                        : sec.subjectSlug === 'sebi-economics'
+                          ? 'Economics'
+                          : sec.subjectSlug === 'esi'
+                            ? 'ESI'
+                            : sec.subjectSlug === 'finance' || sec.subjectSlug === 'sebi-finance'
+                              ? 'Finance'
+                              : sec.subjectSlug === 'management' || sec.subjectSlug === 'sebi-management'
+                                ? 'Management'
+                                : sec.subjectSlug === 'fm'
+                                  ? 'Finance & Mgmt'
+                                  : sec.title;
       return {
         code: sec.code,
         shortLabel,
@@ -207,7 +221,7 @@ export function Profile({ user }: { user: User }) {
       completedTopics,
       overallPct,
     };
-  }, [syllabusProgress, isGradeA]);
+  }, [syllabusProgress, isGradeA, isSebi]);
 
   const isDirty = useMemo(() => {
     const baseName = (userProfile?.displayName || user.displayName || user.email?.split('@')[0] || 'Cadre Officer').trim();
@@ -398,15 +412,20 @@ export function Profile({ user }: { user: User }) {
         bio: bio.trim(),
         phone: phone.trim(),
         targetExamYear: '2026-27',
-        ...(isGradeA
+        ...(isSebi
           ? {
-              gradeATargetExamDate: tempExamDate,
-              gradeATargetScoreGoal: tempScoreGoal
+              sebiTargetExamDate: tempExamDate,
+              sebiTargetScoreGoal: tempScoreGoal
             }
-          : {
-              targetExamDate: tempExamDate,
-              targetScoreGoal: tempScoreGoal
-            })
+          : isGradeA
+            ? {
+                gradeATargetExamDate: tempExamDate,
+                gradeATargetScoreGoal: tempScoreGoal
+              }
+            : {
+                targetExamDate: tempExamDate,
+                targetScoreGoal: tempScoreGoal
+              })
       });
 
       setSavedSuccess(true);
@@ -581,7 +600,7 @@ export function Profile({ user }: { user: User }) {
             {/* Officer Details */}
             <div className="flex-1 text-center sm:text-left min-w-0 w-full">
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#0D47FF] dark:text-[#ECD5FF] mb-1">
-                {isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'} · {stream} STREAM · {category}
+                {isSebi ? 'SEBI GRADE A' : isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'} · {stream} STREAM · {category}
               </p>
 
               <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#141413] dark:text-[#FAF8EC] tracking-tight break-words">

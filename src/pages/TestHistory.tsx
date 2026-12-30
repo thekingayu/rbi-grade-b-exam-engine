@@ -22,6 +22,7 @@ export function TestHistory({ user }: { user: User }) {
   const [loading, setLoading] = useState(true);
   const { subjects, examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
   const navigate = useNavigate();
 
   // Filters & Search
@@ -157,7 +158,7 @@ export function TestHistory({ user }: { user: User }) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `${isGradeA ? 'rbi_grade_a' : 'rbi_grade_b'}_tests_${format(new Date(), 'yyyyMMdd')}.csv`);
+    link.setAttribute('download', `${isSebi ? 'sebi_grade_a' : isGradeA ? 'rbi_grade_a' : 'rbi_grade_b'}_tests_${format(new Date(), 'yyyyMMdd')}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -254,9 +255,11 @@ export function TestHistory({ user }: { user: User }) {
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#40403B] dark:text-[#A3A399] mt-0.5">
-            {isGradeA
-              ? 'Complete record of RBI Grade A Paper 1 objective CBT and Paper 2 descriptive writing attempts.'
-              : 'Complete record of preliminary mocks, sectional speed drills, and descriptive writing evaluations.'}
+            {isSebi
+              ? 'Complete record of SEBI Grade A Phase I prelims, Phase II Paper 1 descriptive writing, and specialist Paper 2 attempts.'
+              : isGradeA
+                ? 'Complete record of RBI Grade A Paper 1 objective CBT and Paper 2 descriptive writing attempts.'
+                : 'Complete record of preliminary mocks, sectional speed drills, and descriptive writing evaluations.'}
           </p>
         </div>
 
@@ -327,7 +330,12 @@ export function TestHistory({ user }: { user: User }) {
             className="flex-1 sm:flex-initial min-h-[40px] text-xs font-bold px-3 py-2 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] text-[#141413] dark:text-[#FAF8EC] focus:outline-none focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] cursor-pointer"
           >
             <option value="all">All Subjects ({tests.length})</option>
-            {isGradeA ? (
+            {isSebi ? (
+              <>
+                <option value="sebi-phase-1-full">Full-Length SEBI Phase I Mock (200M)</option>
+                <option value="sebi-phase-2-full">Full-Length SEBI Phase II Mock (200M)</option>
+              </>
+            ) : isGradeA ? (
               <>
                 <option value="grade-a-paper-1-full">Full Paper 1 CBT (170M)</option>
                 <option value="grade-a-paper-2-full">Full Paper 2 Writing (30M)</option>

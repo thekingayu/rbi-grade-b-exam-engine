@@ -77,7 +77,7 @@ service cloud.firestore {
         && (!('lastStudiedAt' in data) || (data.lastStudiedAt is number && data.lastStudiedAt >= 0))
         && (!('bestEfficiency' in data) || (data.bestEfficiency is number && data.bestEfficiency >= 0 && data.bestEfficiency <= 100))
         && (!('totalSessions' in data) || (data.totalSessions is number && data.totalSessions >= 0 && data.totalSessions <= 10000))
-        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a']);
+        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a', 'sebi-grade-a']);
     }
 
     function isValidFlashcardSession(data) {
@@ -104,7 +104,7 @@ service cloud.firestore {
         && data.avgSecondsPerCard is number && data.avgSecondsPerCard >= 0 && data.avgSecondsPerCard <= 3600
         && data.weakCardIds is list && data.weakCardIds.size() <= 60
         && data.cardResults is list && data.cardResults.size() >= 1 && data.cardResults.size() <= 60
-        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a']);
+        && (!('examTrack' in data) || data.examTrack in ['grade-b', 'grade-a', 'sebi-grade-a']);
     }
 
     match /flashcardDecks/{deckId} {

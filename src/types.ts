@@ -1,6 +1,6 @@
 export type TestStatus = 'setup' | 'in-progress' | 'completed';
 
-export type ExamTrack = 'grade-b' | 'grade-a';
+export type ExamTrack = 'grade-b' | 'grade-a' | 'sebi-grade-a';
 
 export type ExamMode =
   | 'Full Mock'
@@ -11,7 +11,9 @@ export type ExamMode =
   | 'Full Phase 2 Mock'
   | 'Full Paper 1 Mock'
   | 'Full Paper 2 Mock'
-  | 'Complete Grade A CBT';
+  | 'Complete Grade A CBT'
+  | 'SEBI Phase 1 Mock'
+  | 'SEBI Phase 2 Mock';
 
 export interface UserProfile {
   displayName?: string;
@@ -32,6 +34,9 @@ export interface UserProfile {
   gradeATargetExamDate?: string;
   gradeATargetScoreGoal?: number;
   gradeASyllabusProgress?: Record<string, boolean>;
+  sebiTargetExamDate?: string;
+  sebiTargetScoreGoal?: number;
+  sebiSyllabusProgress?: Record<string, boolean>;
   updatedAt?: number;
 }
 

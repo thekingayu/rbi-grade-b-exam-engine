@@ -68,11 +68,30 @@ export function isSyncDocument(id: string, data: any): boolean {
   return isProfileSyncDocument(id, data) || isFlashcardRecordDocument(id, data);
 }
 
-export function normalizeExamTrack(value: unknown): 'grade-b' | 'grade-a' {
-  return value === 'grade-a' ? 'grade-a' : 'grade-b';
+export function normalizeExamTrack(value: unknown): 'grade-b' | 'grade-a' | 'sebi-grade-a' {
+  if (value === 'sebi-grade-a') return 'sebi-grade-a';
+  if (value === 'grade-a') return 'grade-a';
+  return 'grade-b';
 }
 
-export function matchesExamTrack(recordTrack: unknown, activeTrack: 'grade-b' | 'grade-a'): boolean {
+export function inferExamTrackFromSlug(
+  value: unknown,
+  subjectSlug?: unknown
+): 'grade-b' | 'grade-a' | 'sebi-grade-a' {
+  if (value === 'sebi-grade-a') return 'sebi-grade-a';
+  if (value === 'grade-a') return 'grade-a';
+  if (value === 'grade-b') return 'grade-b';
+  if (typeof subjectSlug === 'string') {
+    if (subjectSlug.startsWith('sebi-')) return 'sebi-grade-a';
+    if (subjectSlug.startsWith('grade-a-')) return 'grade-a';
+  }
+  return 'grade-b';
+}
+
+export function matchesExamTrack(
+  recordTrack: unknown,
+  activeTrack: 'grade-b' | 'grade-a' | 'sebi-grade-a'
+): boolean {
   return normalizeExamTrack(recordTrack) === activeTrack;
 }
 

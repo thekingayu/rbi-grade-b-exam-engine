@@ -89,9 +89,11 @@ export function Results({ user }: { user: User }) {
 
         // Test has not been evaluated or has pending descriptive questions
         if (!isCancelled) {
-          const isGATrack = data.examTrack === 'grade-a' || Boolean(data.subjectSlug?.startsWith('grade-a-'));
+          const isSebiTrack = data.examTrack === 'sebi-grade-a' || Boolean(data.subjectSlug?.startsWith('sebi-'));
+          const isGATrack = !isSebiTrack && (data.examTrack === 'grade-a' || Boolean(data.subjectSlug?.startsWith('grade-a-')));
+          const trackLabel = isSebiTrack ? 'SEBI Grade A' : isGATrack ? 'RBI Grade A' : 'RBI Grade B';
           setEvaluating(true);
-          setEvalProgress({ message: `Grading descriptive answers with ${isGATrack ? 'RBI Grade A' : 'RBI Grade B'} rubrics...`, percent: 25 });
+          setEvalProgress({ message: `Grading descriptive answers with ${trackLabel} rubrics...`, percent: 25 });
         }
 
         const evaluatedData = await evaluateAndPersistTest(
@@ -144,8 +146,10 @@ export function Results({ user }: { user: User }) {
     try {
       setReEvaluatingAll(true);
       setEvaluating(true);
-      const isGATrack = test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-'));
-      setEvalProgress({ message: `Re-evaluating all descriptive answers against ${isGATrack ? 'RBI Grade A' : 'RBI Grade B'} standards...`, percent: 20 });
+      const isSebiTrack = test.examTrack === 'sebi-grade-a' || Boolean(test.subjectSlug?.startsWith('sebi-'));
+      const isGATrack = !isSebiTrack && (test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-')));
+      const trackLabel = isSebiTrack ? 'SEBI Grade A' : isGATrack ? 'RBI Grade A' : 'RBI Grade B';
+      setEvalProgress({ message: `Re-evaluating all descriptive answers against ${trackLabel} standards...`, percent: 20 });
       
       // Clear descriptive evaluations to force full recalculation
       const clearedTest = {
@@ -790,7 +794,9 @@ export function Results({ user }: { user: User }) {
                   ? 0
                   : (typeof test.negativeMarks === 'number' && test.negativeMarks > 0 ? test.negativeMarks : 0.25);
                 const wrongPenalty = negRate === 0 ? 0 : Number((negRate * (q.maxMarks || 1)).toFixed(2));
-                const isGATrack = test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-'));
+                const isSebiTrack = test.examTrack === 'sebi-grade-a' || Boolean(test.subjectSlug?.startsWith('sebi-'));
+                const isGATrack = !isSebiTrack && (test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-')));
+                const trackLabel = isSebiTrack ? 'SEBI Grade A' : isGATrack ? 'RBI Grade A' : 'RBI Grade B';
                 const scoreDisplay = isCorrect
                   ? `+${q.maxMarks || 1} Marks`
                   : isUnattempted
@@ -812,7 +818,7 @@ export function Results({ user }: { user: User }) {
                         {q.isPyq && (
                           <span className="px-2.5 py-0.5 bg-[#FFD426] border border-[#141413] text-[#141413] text-[11px] font-bold rounded-full flex items-center gap-1">
                             <Award className="w-3 h-3 shrink-0" />
-                            <span>{q.pyqYear || (isGATrack ? 'RBI Grade A PYQ' : 'RBI Grade B PYQ')}</span>
+                            <span>{q.pyqYear || `${trackLabel} PYQ`}</span>
                           </span>
                         )}
                         {q.diGroup && (
@@ -1050,10 +1056,18 @@ export function Results({ user }: { user: User }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl px-4 py-3">
                   <div>
                     <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#141413] dark:text-[#FAF8EC]">
-                      {test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-') ? 'Paper 2' : 'Phase II'} Descriptive Rubrics ({descQuestions.length} Questions)
+                      {test.examTrack === 'sebi-grade-a' || test.subjectSlug?.startsWith('sebi-')
+                        ? 'Phase II Paper 1'
+                        : test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-')
+                          ? 'Paper 2'
+                          : 'Phase II'} Descriptive Rubrics ({descQuestions.length} Questions)
                     </p>
                     <p className="text-xs text-[#5C5A52] dark:text-[#A8A396]">
-                      Evaluated against official {test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-') ? 'RBI Grade A' : 'RBI Grade B'} analytical & structural depth criteria.
+                      Evaluated against official {test.examTrack === 'sebi-grade-a' || test.subjectSlug?.startsWith('sebi-')
+                        ? 'SEBI Grade A'
+                        : test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-')
+                          ? 'RBI Grade A'
+                          : 'RBI Grade B'} analytical & structural depth criteria.
                     </p>
                   </div>
                   <button
@@ -1093,7 +1107,11 @@ export function Results({ user }: { user: User }) {
                         {q.isPyq && (
                           <span className="px-2.5 py-0.5 bg-[#FFD426] border border-[#141413] text-[#141413] text-[11px] font-bold rounded-full flex items-center gap-1">
                             <Award className="w-3 h-3 shrink-0" />
-                            <span>{q.pyqYear || (test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-') ? 'RBI Grade A PYQ' : 'RBI Grade B PYQ')}</span>
+                            <span>{q.pyqYear || (test.examTrack === 'sebi-grade-a' || test.subjectSlug?.startsWith('sebi-')
+                              ? 'SEBI Grade A PYQ'
+                              : test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-')
+                                ? 'RBI Grade A PYQ'
+                                : 'RBI Grade B PYQ')}</span>
                           </span>
                         )}
                         {q.wordLimit && (
@@ -1151,10 +1169,18 @@ export function Results({ user }: { user: User }) {
                         <div className="flex items-center justify-between pb-3 border-b border-[#E5E1CE] dark:border-[#2E2E2A]">
                           <div>
                             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#5C5A52] dark:text-[#A8A396]">
-                              {test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-') ? 'RBI GRADE A EVALUATOR REPORT' : 'RBI GRADE B EVALUATOR REPORT'}
+                              {test.examTrack === 'sebi-grade-a' || test.subjectSlug?.startsWith('sebi-')
+                                ? 'SEBI GRADE A EVALUATOR REPORT'
+                                : test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-')
+                                  ? 'RBI GRADE A EVALUATOR REPORT'
+                                  : 'RBI GRADE B EVALUATOR REPORT'}
                             </h4>
                             <span className="text-[11px] text-[#5C5A52] dark:text-[#A8A396]">
-                              {test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-') ? 'Official Paper 2 Writing Standard' : 'Official Phase II Examination Standard'}
+                              {test.examTrack === 'sebi-grade-a' || test.subjectSlug?.startsWith('sebi-')
+                                ? 'Official Phase II Paper 1 Writing Standard'
+                                : test.examTrack === 'grade-a' || test.subjectSlug?.startsWith('grade-a-')
+                                  ? 'Official Paper 2 Writing Standard'
+                                  : 'Official Phase II Examination Standard'}
                             </span>
                           </div>
                           <span className="font-mono font-black text-xl text-[#0D47FF] dark:text-[#ECD5FF] tabular-nums">

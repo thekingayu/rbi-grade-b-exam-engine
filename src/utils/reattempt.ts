@@ -119,7 +119,12 @@ export async function createFreshReattemptTest(
   if (typeof resolvedSource.sectionalTimingEnabled === 'boolean') {
     cleanPayload.sectionalTimingEnabled = resolvedSource.sectionalTimingEnabled;
   }
-  cleanPayload.examTrack = resolvedSource.examTrack === 'grade-a' ? 'grade-a' : 'grade-b';
+  cleanPayload.examTrack =
+    resolvedSource.examTrack === 'sebi-grade-a' || String(resolvedSource.subjectSlug || '').startsWith('sebi-')
+      ? 'sebi-grade-a'
+      : resolvedSource.examTrack === 'grade-a' || String(resolvedSource.subjectSlug || '').startsWith('grade-a-')
+        ? 'grade-a'
+        : 'grade-b';
 
   const sanitized = sanitizeForFirestore(cleanPayload);
   const fullPreloadedTest: TestAttempt = {

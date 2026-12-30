@@ -7,7 +7,12 @@ import { AnimatedNumber, EASE_OUT_EXPO } from '../MotionPrimitives';
 
 export function ExamCountdownGoal({ currentAvgScore }: { currentAvgScore: number }) {
   const { targetExamDate, setTargetExamDate, targetScoreGoal, setTargetScoreGoal, examTrack } = useSubject();
-  const trackLabel = examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B';
+  const trackLabel =
+    examTrack === 'sebi-grade-a'
+      ? 'SEBI Grade A'
+      : examTrack === 'grade-a'
+        ? 'RBI Grade A'
+        : 'RBI Grade B';
   const [isEditing, setIsEditing] = useState(false);
   const [tempDate, setTempDate] = useState(targetExamDate);
   const [tempGoal, setTempGoal] = useState(targetScoreGoal);

@@ -3,6 +3,7 @@ import { User } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import { useSubject } from '../context/SubjectContext';
 import { GRADE_A_SYLLABUS_SECTIONS } from '../data/gradeASubjects';
+import { SEBI_SYLLABUS_SECTIONS } from '../data/sebiSubjects';
 import {
   Download, CheckSquare, Square, Search,
   ArrowRight, Award, Compass, Sparkles,
@@ -599,21 +600,33 @@ export function Syllabus({ user }: { user: User }) {
   const navigate = useNavigate();
   const { syllabusProgress: completedTopics, updateSyllabusProgress, examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
   const [activeTab, setActiveTab] = useState<'all' | 'phase1' | 'phase2' | 'priorities'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const activeSections: SyllabusSection[] = isGradeA
-    ? GRADE_A_SYLLABUS_SECTIONS.map((s) => ({
+  const activeSections: SyllabusSection[] = isSebi
+    ? SEBI_SYLLABUS_SECTIONS.map((s) => ({
         code: s.code,
         title: s.title,
-        badge: s.phase === 'Phase 1' ? 'Phase 1 · Paper 1' : 'Phase 2 · Paper 2',
+        badge: s.phase === 'Phase 1' ? 'Phase 1 · Paper 1' : 'Phase 2 · Specialist',
         subjectSlug: s.subjectSlug,
         questionsOrMarks: s.questionsOrMarks,
         duration: s.duration,
         nature: s.nature,
         topics: s.topics
       }))
-    : SYLLABUS_SECTIONS;
+    : isGradeA
+      ? GRADE_A_SYLLABUS_SECTIONS.map((s) => ({
+          code: s.code,
+          title: s.title,
+          badge: s.phase === 'Phase 1' ? 'Phase 1 · Paper 1' : 'Phase 2 · Paper 2',
+          subjectSlug: s.subjectSlug,
+          questionsOrMarks: s.questionsOrMarks,
+          duration: s.duration,
+          nature: s.nature,
+          topics: s.topics
+        }))
+      : SYLLABUS_SECTIONS;
 
   const toggleTopic = (id: string) => {
     const updated = { ...completedTopics, [id]: !completedTopics[id] };
@@ -649,20 +662,22 @@ export function Syllabus({ user }: { user: User }) {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#ECD5FF] text-[#141413] text-xs font-mono font-bold tracking-wider uppercase border border-[#141413]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#141413]" />
-              <span>Official RBI Recruitment Standard</span>
+              <span>{isSebi ? 'Official SEBI Recruitment Standard' : 'Official RBI Recruitment Standard'}</span>
             </div>
             
             <h1 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#141413] dark:text-[#FAF8EC] tracking-tight leading-tight">
-              {isGradeA ? 'RBI Grade A (General)' : 'RBI Grade B Officer'}{' '}
+              {isSebi ? 'SEBI Grade A (General)' : isGradeA ? 'RBI Grade A (General)' : 'RBI Grade B Officer'}{' '}
               <span className="font-editorial-italic font-normal text-[#0D47FF] dark:text-[#ECD5FF]">
                 Syllabus & Checklist
               </span>
             </h1>
             
             <p className="text-sm text-[#40403B] dark:text-[#A3A399] leading-relaxed">
-              {isGradeA
-                ? 'Comprehensive topic-wise tracker for RBI Grade A (General) across Stage 1 Paper 1 Objective CBT (170 Marks · 135m), Paper 2 Descriptive Writing (30 Marks · 45m), and Stage 2 Personal Interaction (40 Marks).'
-                : 'Comprehensive topic-wise tracker for the General (DR) stream across Phase 1 Prelims (200 Marks) and Phase 2 Mains (300 Marks). Calibrated strictly to the Reserve Bank of India notification standards.'}
+              {isSebi
+                ? 'Comprehensive topic-wise tracker for SEBI Grade A (Assistant Manager — General Stream) across Phase I Prelims (200M qualifying), Phase II Mains (Paper 1 English Writing + Paper 2 Specialist with separate Finance & Management), and Interview (15% weight).'
+                : isGradeA
+                  ? 'Comprehensive topic-wise tracker for RBI Grade A (General) across Stage 1 Paper 1 Objective CBT (170 Marks · 135m), Paper 2 Descriptive Writing (30 Marks · 45m), and Stage 2 Personal Interaction (40 Marks).'
+                  : 'Comprehensive topic-wise tracker for the General (DR) stream across Phase 1 Prelims (200 Marks) and Phase 2 Mains (300 Marks). Calibrated strictly to the Reserve Bank of India notification standards.'}
             </p>
 
             {/* Overall Syllabus Progress Bar */}
@@ -724,7 +739,7 @@ export function Syllabus({ user }: { user: User }) {
             <span>1. Exam at a Glance</span>
           </h2>
           <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-[#FFD426] text-[#141413] border border-[#141413] tabular-nums">
-            {isGradeA ? 'Total Merit: 240 Marks' : 'Total Merit: 375 Marks'}
+            {isSebi ? 'Final Merit: 85% P2 + 15% Interview' : isGradeA ? 'Total Merit: 240 Marks' : 'Total Merit: 375 Marks'}
           </span>
         </div>
 
@@ -744,7 +759,45 @@ export function Syllabus({ user }: { user: User }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E1CE] dark:divide-[#2E2E2A] text-[#40403B] dark:text-[#D5D5C8]">
-              {isGradeA ? (
+              {isSebi ? (
+                <>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5 font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">Phase I · Paper 1</td>
+                    <td className="py-3 px-3.5">GA incl. Financial Sector (20Q), English (20Q), Quant (20Q), Reasoning (20Q)</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">100</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">60 min</td>
+                    <td className="py-3 px-3.5 text-[#66665E] dark:text-[#A3A399]">Qualifying (30% cut-off). Objective MCQ, -1/4 (-0.25) negative marking.</td>
+                  </tr>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5 font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">Phase I · Paper 2</td>
+                    <td className="py-3 px-3.5">Commerce & Acct., Management, Finance, Costing, Companies Act, Economics (50Q × 2M)</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">100</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">40 min</td>
+                    <td className="py-3 px-3.5 text-[#66665E] dark:text-[#A3A399]">Qualifying (40% cut-off; 40% aggregate Phase I). -1/4 negative marking.</td>
+                  </tr>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5 font-bold text-[#141413] dark:text-[#FFD426] whitespace-nowrap">Phase II · Paper 1</td>
+                    <td className="py-3 px-3.5">Descriptive English: Essay (30M), Précis 100–120w → 30–40w (30M), RC (40M)</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">100</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">60 min</td>
+                    <td className="py-3 px-3.5">1/3 weightage in Phase II. 30% cut-off; typed on screen.</td>
+                  </tr>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5 font-bold text-[#141413] dark:text-[#FFD426] whitespace-nowrap">Phase II · Paper 2</td>
+                    <td className="py-3 px-3.5">Specialist Objective (50Q × 2M): Commerce, Management, Finance, Costing, Companies Act, Economics</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">100</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">40 min</td>
+                    <td className="py-3 px-3.5">2/3 weightage in Phase II. 40% cut-off; -1/4 negative marking.</td>
+                  </tr>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5 font-bold text-[#141413] dark:text-[#FFD426] whitespace-nowrap">Phase III · Interview</td>
+                    <td className="py-3 px-3.5">Securities Market & Regulatory Panel Viva</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">15%</td>
+                    <td className="py-3 px-3.5">-</td>
+                    <td className="py-3 px-3.5 font-bold text-[#141413] dark:text-[#FAF8EC]">Final Merit = Phase II (85%) + Interview (15%)</td>
+                  </tr>
+                </>
+              ) : isGradeA ? (
                 <>
                   <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
                     <td className="py-3 px-3.5 font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">Stage 1 · Paper 1</td>
@@ -816,9 +869,11 @@ export function Syllabus({ user }: { user: User }) {
         </div>
         
         <p className="text-[11px] font-mono text-[#66665E] dark:text-[#A3A399] pt-1">
-          {isGradeA
-            ? '* Negative marking (-0.33 / -1/3) applies to Paper 1 Objective CBT; Paper 2 Descriptive Writing carries no negative marking.'
-            : '* Negative marking (-0.25) applies to the objective portions of Phase 1 and Phase 2; descriptive portions carry no negative marking.'}
+          {isSebi
+            ? '* Negative marking (-1/4 of question marks, i.e., -0.25 on 1M & -0.50 on 2M MCQs) applies to objective papers; Phase II Paper 1 Descriptive English carries no negative marking.'
+            : isGradeA
+              ? '* Negative marking (-0.33 / -1/3) applies to Paper 1 Objective CBT; Paper 2 Descriptive Writing carries no negative marking.'
+              : '* Negative marking (-0.25) applies to the objective portions of Phase 1 and Phase 2; descriptive portions carry no negative marking.'}
         </p>
       </MotionSection>
 
@@ -826,19 +881,26 @@ export function Syllabus({ user }: { user: User }) {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
         {/* Phase Filter Tabs */}
         <div className="flex overflow-x-auto no-scrollbar items-center gap-1 p-1.5 rounded-2xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] w-full sm:w-auto">
-          {(isGradeA
+          {(isSebi
             ? [
                 { id: 'all', label: 'Complete Checklist' },
-                { id: 'phase1', label: 'Paper 1 (Objective)' },
-                { id: 'phase2', label: 'Paper 2 (Writing)' },
+                { id: 'phase1', label: 'Phase I (Paper 1)' },
+                { id: 'phase2', label: 'Phase II (Specialist & Writing)' },
                 { id: 'priorities', label: 'High-Weightage' }
               ]
-            : [
-                { id: 'all', label: 'Complete Checklist' },
-                { id: 'phase1', label: 'Phase 1 (Prelims)' },
-                { id: 'phase2', label: 'Phase 2 (Mains)' },
-                { id: 'priorities', label: 'Part C: High-Weightage' }
-              ]
+            : isGradeA
+              ? [
+                  { id: 'all', label: 'Complete Checklist' },
+                  { id: 'phase1', label: 'Paper 1 (Objective)' },
+                  { id: 'phase2', label: 'Paper 2 (Writing)' },
+                  { id: 'priorities', label: 'High-Weightage' }
+                ]
+              : [
+                  { id: 'all', label: 'Complete Checklist' },
+                  { id: 'phase1', label: 'Phase 1 (Prelims)' },
+                  { id: 'phase2', label: 'Phase 2 (Mains)' },
+                  { id: 'priorities', label: 'Part C: High-Weightage' }
+                ]
           ).map(tab => {
             const isActive = activeTab === tab.id;
             return (
@@ -894,14 +956,55 @@ export function Syllabus({ user }: { user: User }) {
             <h3 className="font-heading font-extrabold text-base text-[#141413] dark:text-[#FAF8EC] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#0D47FF] dark:text-[#FFD426]" />
               <span>
-                {isGradeA
-                  ? 'Paper 1 High-Weightage Areas (170 Qs / 170 Marks Objective)'
-                  : 'Phase 1 High-Weightage Areas (Typical Expected Questions)'}
+                {isSebi
+                  ? 'Phase I High-Weightage Areas (Paper 1 Qualifying · 100 Marks)'
+                  : isGradeA
+                    ? 'Paper 1 High-Weightage Areas (170 Qs / 170 Marks Objective)'
+                    : 'Phase 1 High-Weightage Areas (Typical Expected Questions)'}
               </span>
             </h3>
 
             <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {(isGradeA
+              {(isSebi
+                ? [
+                    {
+                      section: 'General Awareness (20 Qs / 20M)',
+                      dot: 'bg-[#0D47FF]',
+                      items: [
+                        'Financial Sector & Capital Market developments (SEBI circulars, IPO/SME)',
+                        'Macroeconomic indicators, RBI monetary policy & Budget highlights',
+                        'Last 4–6 months national, international & regulatory current affairs'
+                      ]
+                    },
+                    {
+                      section: 'English Language (20 Qs / 20M)',
+                      dot: 'bg-[#141413] dark:bg-[#FAF8EC]',
+                      items: [
+                        'Reading Comprehension on financial markets & economic policy',
+                        'Error spotting, phrase replacement & sentence rearrangement',
+                        'Cloze tests, double fillers & contextual vocabulary'
+                      ]
+                    },
+                    {
+                      section: 'Quantitative Aptitude (20 Qs / 20M)',
+                      dot: 'bg-[#FFD426]',
+                      items: [
+                        'Data Interpretation: Bar, line, pie & caselet sets',
+                        'Commercial arithmetic: Ratio, percentage, SI/CI, profit-loss',
+                        'Number series, quadratic equations & approximation'
+                      ]
+                    },
+                    {
+                      section: 'Reasoning Ability (20 Qs / 20M)',
+                      dot: 'bg-[#ECD5FF]',
+                      items: [
+                        'Multi-variable seating arrangement & floor/box puzzles',
+                        'Syllogism, inequalities & alphanumeric sequences',
+                        'Blood relations, direction sense & coding-decoding'
+                      ]
+                    }
+                  ]
+                : isGradeA
                 ? [
                     {
                       section: 'Reasoning Ability (50 Qs / 50M)',
@@ -1017,11 +1120,47 @@ export function Syllabus({ user }: { user: User }) {
           <div className="bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-3xl p-5 sm:p-6 space-y-4">
             <h3 className="font-heading font-extrabold text-base text-[#141413] dark:text-[#FAF8EC] flex items-center gap-2">
               <Award className="w-4 h-4 text-[#0D47FF] dark:text-[#ECD5FF]" />
-              <span>{isGradeA ? 'Paper 2 Descriptive English Priorities (30 Marks / 45 Mins)' : 'Phase 2 Priority Topics'}</span>
+              <span>
+                {isSebi
+                  ? 'Phase II Priority Areas (Paper 1 English Writing + Paper 2 Specialist)'
+                  : isGradeA
+                    ? 'Paper 2 Descriptive English Priorities (30 Marks / 45 Mins)'
+                    : 'Phase 2 Priority Topics'}
+              </span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {isGradeA ? (
+              {isSebi ? (
+                <>
+                  <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#141413] dark:text-[#FFD426] uppercase">
+                      <span className="w-2 h-2 rounded-full bg-[#FFD426] border border-[#141413]" />
+                      <span>Paper 1 · English Writing (100M)</span>
+                    </span>
+                    <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
+                      Essay (30M), Précis condensing a dense 100–120 word passage into 30–40 original words + apt title (30M), and Reading Comprehension (40M) — 1/3 weightage in Phase II.
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#0D47FF] dark:text-[#ECD5FF] uppercase">
+                      <span className="w-2 h-2 rounded-full bg-[#0D47FF] border border-[#141413]" />
+                      <span>Finance, Commerce & Costing</span>
+                    </span>
+                    <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
+                      Separate Finance (financial markets, derivatives, inflation, Basel, bonds), Accounting Standards (Ind AS, cash flow, ratios, ESOP/buyback), and Costing (marginal, standard, ABC, Lean/Six Sigma).
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#141413] dark:text-[#ECD5FF] uppercase">
+                      <span className="w-2 h-2 rounded-full bg-[#ECD5FF] border border-[#141413]" />
+                      <span>Management, Companies Act & Eco</span>
+                    </span>
+                    <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
+                      Separate Management (leadership, motivation, HRD, communication), Companies Act 2013 Chapters III/IV/VIII/X/XI/XII/XXVII, and Micro/Macro Economics (IS-LM, BoP, Fiscal/Monetary).
+                    </p>
+                  </div>
+                </>
+              ) : isGradeA ? (
                 <>
                   <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#141413] dark:text-[#FFD426] uppercase">
@@ -1097,35 +1236,43 @@ export function Syllabus({ user }: { user: User }) {
               <div className="p-3.5 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#0D47FF]/40 space-y-1">
                 <span className="font-mono font-bold text-[#0D47FF] dark:text-[#ECD5FF] block">Step 1 • Speed Engine</span>
                 <p className="text-[#40403B] dark:text-[#A3A399] text-[11px]">
-                  {isGradeA
-                    ? 'Daily reasoning puzzles, DI sets, and English RC under sectional timers while watching the -0.33 negative marking.'
-                    : 'Daily current affairs and banking awareness; practice puzzles and DI for speed. Aim to clear the cut-off comfortably.'}
+                  {isSebi
+                    ? 'Clear Phase I Paper 1 (30% cut-off) swiftly with daily financial GA, puzzles, DI, and RC sets while avoiding -0.25 errors.'
+                    : isGradeA
+                      ? 'Daily reasoning puzzles, DI sets, and English RC under sectional timers while watching the -0.33 negative marking.'
+                      : 'Daily current affairs and banking awareness; practice puzzles and DI for speed. Aim to clear the cut-off comfortably.'}
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#ECD5FF] dark:border-[#ECD5FF]/40 space-y-1">
                 <span className="font-mono font-bold text-[#141413] dark:text-[#ECD5FF] block">
-                  {isGradeA ? 'Step 2 • GA Precision' : 'Step 2 • Phase 2 Depth'}
+                  {isSebi ? 'Step 2 • 6 Specialist Papers' : isGradeA ? 'Step 2 • GA Precision' : 'Step 2 • Phase 2 Depth'}
                 </span>
                 <p className="text-[#40403B] dark:text-[#A3A399] text-[11px]">
-                  {isGradeA
-                    ? 'Revise RBI circulars, banking awareness, Union Budget, and last 6 months current affairs using flashcards and spaced review.'
-                    : 'Build concepts in ESI, Finance, and Management independently, then practise typed descriptive answers for each subject.'}
+                  {isSebi
+                    ? 'Master Commerce, Costing, Companies Act, Economics, Finance, and Management independently using topic drills and flashcards.'
+                    : isGradeA
+                      ? 'Revise RBI circulars, banking awareness, Union Budget, and last 6 months current affairs using flashcards and spaced review.'
+                      : 'Build concepts in ESI, Finance, and Management independently, then practise typed descriptive answers for each subject.'}
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#141413]/30 dark:border-[#2E2E2A] space-y-1">
                 <span className="font-mono font-bold text-[#141413] dark:text-[#FAF8EC] block">Step 3 • Writing Acumen</span>
                 <p className="text-[#40403B] dark:text-[#A3A399] text-[11px]">
-                  {isGradeA
-                    ? 'Practise typed Essay, Précis, and RC responses within 45 minutes to build clarity, tone, and exact word-count control.'
-                    : 'Weekly essay and précis practice, typed on screen to match actual exam conditions and character budgets.'}
+                  {isSebi
+                    ? 'Practise 60-minute Paper 1 typing: Essay (30M), crisp 30–40w Précis from 100–120w passages (30M), and RC answers (40M).'
+                    : isGradeA
+                      ? 'Practise typed Essay, Précis, and RC responses within 45 minutes to build clarity, tone, and exact word-count control.'
+                      : 'Weekly essay and précis practice, typed on screen to match actual exam conditions and character budgets.'}
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#FFD426]/20 dark:bg-[#141413] border-[1.5px] border-[#FFD426] space-y-1">
                 <span className="font-mono font-bold text-[#141413] dark:text-[#FFD426] block">Step 4 • Final Polish</span>
                 <p className="text-[#40403B] dark:text-[#A3A399] text-[11px]">
-                  {isGradeA
-                    ? 'Attempt complete 180-minute Grade A CBT mocks (Paper 1 + Paper 2) and refine RBI/current affairs answers for the 40M Interaction.'
-                    : 'Previous-year papers (PYQs), full-pattern mocks, and interview preparation using Economic Survey & RBI Annual Report.'}
+                  {isSebi
+                    ? 'Simulate full Phase I & Phase II SEBI mocks (200M / 100m), audit numerical errors, and prep securities-market topics for Interview (15%).'
+                    : isGradeA
+                      ? 'Attempt complete 180-minute Grade A CBT mocks (Paper 1 + Paper 2) and refine RBI/current affairs answers for the 40M Interaction.'
+                      : 'Previous-year papers (PYQs), full-pattern mocks, and interview preparation using Economic Survey & RBI Annual Report.'}
                 </p>
               </div>
             </div>

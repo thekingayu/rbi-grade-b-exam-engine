@@ -33,7 +33,9 @@ export function MistakeNotebook({ user: _user }: { user: User }) {
   });
 
   const handleLaunchRetry = (subjectSlug?: string) => {
-    const slug = subjectSlug || (selectedSubjectFilter !== 'all' ? selectedSubjectFilter : (examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness'));
+    const fallbackSlug =
+      examTrack === 'sebi-grade-a' ? 'sebi-ga' : examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness';
+    const slug = subjectSlug || (selectedSubjectFilter !== 'all' ? selectedSubjectFilter : fallbackSlug);
     navigate(`/new?subject=${slug}&retryMistakes=true`);
   };
 

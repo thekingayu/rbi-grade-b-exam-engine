@@ -554,16 +554,21 @@ export function Exam({ user }: { user: User }) {
     ? activeSectionMeta.questionCount
     : test.questions.length;
 
-  const isGradeATest = test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-'));
-  const trackLabel = isGradeATest ? 'RBI Grade A' : 'RBI Grade B';
+  const isSebiTest = test.examTrack === 'sebi-grade-a' || Boolean(test.subjectSlug?.startsWith('sebi-'));
+  const isGradeATest = !isSebiTest && (test.examTrack === 'grade-a' || Boolean(test.subjectSlug?.startsWith('grade-a-')));
+  const trackLabel = isSebiTest ? 'SEBI Grade A' : isGradeATest ? 'RBI Grade A' : 'RBI Grade B';
+  const paperLabel = isSebiTest ? 'Paper 1' : isGradeATest ? 'Paper 2' : 'Paper II';
 
   const isEnglishWritingQuestion =
     currentQ.sectionId === 'sub_english_writing' ||
     currentQ.sectionId === 'sub_ga_english_writing' ||
+    currentQ.sectionId === 'sub_sebi_english_writing' ||
     currentQ.subjectSlug === 'english-writing' ||
     currentQ.subjectSlug === 'grade-a-english-writing' ||
+    currentQ.subjectSlug === 'sebi-english-writing' ||
     test.subjectSlug === 'english-writing' ||
-    test.subjectSlug === 'grade-a-english-writing';
+    test.subjectSlug === 'grade-a-english-writing' ||
+    test.subjectSlug === 'sebi-english-writing';
 
   const isPrecisQuestion =
     currentQ.type === 'Descriptive' &&
@@ -608,7 +613,7 @@ export function Exam({ user }: { user: User }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-heading text-xs sm:text-lg font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] truncate">
-                {isGradeATest ? 'RBI GRADE A' : 'RBI GRADE B'} <span className="hidden md:inline text-[#0D47FF] dark:text-[#ECD5FF]">× Engine</span>
+                {isSebiTest ? 'SEBI GRADE A' : isGradeATest ? 'RBI GRADE A' : 'RBI GRADE B'} <span className="hidden md:inline text-[#0D47FF] dark:text-[#ECD5FF]">× Engine</span>
               </span>
               {test.reattemptOfTestId && (
                 <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#FFD426] text-[#141413] border border-[#141413] text-[10px] font-mono font-bold uppercase tracking-wider shrink-0">
@@ -858,7 +863,7 @@ export function Exam({ user }: { user: User }) {
                               isPrecisQuestion
                                 ? `Title: Concise 4–7 word title\n\nWrite a crisp 30–40 word précis in your own words (about one-third of the passage)...`
                                 : isEnglishWritingQuestion
-                                  ? `Draft your ${isGradeATest ? 'Paper 2' : 'Paper II'} response focusing on coherence, formal register, clarity, and structure...`
+                                  ? `Draft your ${paperLabel} response focusing on coherence, formal register, clarity, and structure...`
                                   : `Type your structured answer here adhering to ${trackLabel} descriptive guidelines...`
                             }
                             className={clsx(
@@ -871,8 +876,10 @@ export function Exam({ user }: { user: User }) {
                               {isPrecisQuestion
                                 ? 'RBI / SEBI Standard: 1/3 length (30–40 words body) • Original phrasing • Apt Title'
                                 : isEnglishWritingQuestion
-                                  ? `${isGradeATest ? 'Paper 2' : 'Paper II'} Standard: Clarity • Tone • Vocabulary • Analytical Precision`
-                                  : 'Phase II Standard: Statutory provisions • Regulatory circulars • Policy implications'}
+                                  ? `${paperLabel} Standard: Clarity • Tone • Vocabulary • Analytical Precision`
+                                  : isSebiTest
+                                    ? 'SEBI Phase II Standard: Securities law • Financial accuracy • Regulatory precision'
+                                    : 'Phase II Standard: Statutory provisions • Regulatory circulars • Policy implications'}
                             </span>
                             {isPrecisQuestion ? (
                               <span className={clsx(

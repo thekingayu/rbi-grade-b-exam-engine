@@ -7,6 +7,7 @@ import { useSubject } from '../context/SubjectContext';
 export function Footer() {
   const { examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
       if ((window as any).__lenis) {
@@ -29,18 +30,24 @@ export function Footer() {
               </div>
               <div>
                 <div className="font-heading text-base sm:text-lg font-black tracking-tight leading-none">
-                  {isGradeA ? 'RBI GRADE A × Engine' : 'RBI GRADE B × Engine'}
+                  {isSebi ? 'SEBI GRADE A × Engine' : isGradeA ? 'RBI GRADE A × Engine' : 'RBI GRADE B × Engine'}
                 </div>
                 <div className="text-[9px] sm:text-[10px] font-mono tracking-widest uppercase text-[#66665E] dark:text-[#A3A399] mt-0.5 sm:mt-1">
-                  {isGradeA ? 'ASSISTANT MANAGER · CYCLE 2026–27' : 'OFFICER CADRE · CYCLE 2026–27'}
+                  {isSebi
+                    ? 'ASSISTANT MANAGER · GENERAL STREAM'
+                    : isGradeA
+                      ? 'ASSISTANT MANAGER · CYCLE 2026–27'
+                      : 'OFFICER CADRE · CYCLE 2026–27'}
                 </div>
               </div>
             </Link>
 
             <p className="hidden sm:block text-xs sm:text-sm text-[#66665E] dark:text-[#A3A399] leading-relaxed max-w-md">
-              {isGradeA
-                ? 'Structured preparation workspace calibrated strictly to Reserve Bank of India Grade A (General) Paper 1 & Paper 2 standards—featuring isolated progress tracking, PYQs, flashcards, and mistake review.'
-                : 'Structured preparation workspace calibrated strictly to Reserve Bank of India Phase I & Phase II standards—featuring Dual-Track question synthesis, PYQs, and spaced-repetition mistaking tracking.'}
+              {isSebi
+                ? 'Structured preparation workspace calibrated strictly to SEBI Grade A (General Stream) Phase I & Phase II standards—separate Finance & Management tests, exact 100–120w→30–40w précis, flashcards, and isolated tracking.'
+                : isGradeA
+                  ? 'Structured preparation workspace calibrated strictly to Reserve Bank of India Grade A (General) Paper 1 & Paper 2 standards—featuring isolated progress tracking, PYQs, flashcards, and mistake review.'
+                  : 'Structured preparation workspace calibrated strictly to Reserve Bank of India Phase I & Phase II standards—featuring Dual-Track question synthesis, PYQs, and spaced-repetition mistaking tracking.'}
             </p>
           </div>
 
@@ -74,32 +81,41 @@ export function Footer() {
           <div className="md:col-span-4 space-y-1.5 sm:space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#66665E] dark:text-[#A3A399]">
-                RBI Syllabus Matrix
+                {isSebi ? 'SEBI Syllabus Matrix' : 'RBI Syllabus Matrix'}
               </h4>
               <span className="font-mono text-[9px] sm:text-[10px] font-bold text-[#0D47FF] dark:text-[#ECD5FF]">
-                {isGradeA ? '240 MERIT MARKS' : '375 MERIT MARKS'}
+                {isSebi ? '85% P2 + 15% INT' : isGradeA ? '240 MERIT MARKS' : '375 MERIT MARKS'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-              {(isGradeA
+              {(isSebi
                 ? [
-                    { label: 'Paper 1: Reasoning', weight: '50 Qs' },
-                    { label: 'Paper 1: Quant', weight: '40 Qs' },
-                    { label: 'Paper 1: English', weight: '40 Qs' },
-                    { label: 'Paper 1: GA', weight: '40 Qs' },
-                    { label: 'Paper 2: Writing', weight: '30 Marks' },
-                    { label: 'Interaction', weight: '40 Marks' }
+                    { label: 'Phase I Paper 1', weight: '100M / 60m' },
+                    { label: 'Phase I Paper 2', weight: '100M / 40m' },
+                    { label: 'Phase II Writing', weight: '100M / 60m' },
+                    { label: 'Commerce & Costing', weight: 'Specialist' },
+                    { label: 'Finance & Mgmt', weight: 'Separate' },
+                    { label: 'Companies Act & Econ', weight: 'Specialist' }
                   ]
-                : [
-                    { label: 'General Awareness', weight: '80 Qs' },
-                    { label: 'Quant & Reasoning', weight: '30 + 60 Qs' },
-                    { label: 'English Language', weight: '30 Qs' },
-                    { label: 'Phase II: ESI', weight: 'Paper I' },
-                    { label: 'Phase II: Writing', weight: 'Paper II' },
-                    { label: 'Phase II: Finance', weight: 'Paper III-A' },
-                    { label: 'Phase II: Management', weight: 'Paper III-B' }
-                  ]
+                : isGradeA
+                  ? [
+                      { label: 'Paper 1: Reasoning', weight: '50 Qs' },
+                      { label: 'Paper 1: Quant', weight: '50 Qs' },
+                      { label: 'Paper 1: English', weight: '20 Qs' },
+                      { label: 'Paper 1: GA', weight: '50 Qs' },
+                      { label: 'Paper 2: Writing', weight: '30 Marks' },
+                      { label: 'Interaction', weight: '40 Marks' }
+                    ]
+                  : [
+                      { label: 'General Awareness', weight: '80 Qs' },
+                      { label: 'Quant & Reasoning', weight: '30 + 60 Qs' },
+                      { label: 'English Language', weight: '30 Qs' },
+                      { label: 'Phase II: ESI', weight: 'Paper I' },
+                      { label: 'Phase II: Writing', weight: 'Paper II' },
+                      { label: 'Phase II: Finance', weight: 'Paper III-A' },
+                      { label: 'Phase II: Management', weight: 'Paper III-B' }
+                    ]
               ).map((item) => (
                 <div
                   key={item.label}
@@ -120,7 +136,7 @@ export function Footer() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0D47FF] dark:text-[#ECD5FF]" />
             <span className="font-medium text-[#141413] dark:text-[#FAF8EC]">
-              &copy; {new Date().getFullYear()} {isGradeA ? 'RBI Grade A Engine.' : 'RBI Grade B Engine.'}
+              &copy; {new Date().getFullYear()} {isSebi ? 'SEBI Grade A Engine.' : isGradeA ? 'RBI Grade A Engine.' : 'RBI Grade B Engine.'}
             </span>
           </div>
 

@@ -31,18 +31,22 @@ export type FullPhaseBlueprintKey =
   | 'phase2'
   | 'gradeAPaper1'
   | 'gradeAPaper2'
-  | 'gradeAComplete';
+  | 'gradeAComplete'
+  | 'sebiPhase1'
+  | 'sebiPhase2';
 
 export interface FullPhaseBlueprint {
   key: FullPhaseBlueprintKey;
-  examTrack?: 'grade-b' | 'grade-a';
+  examTrack?: 'grade-b' | 'grade-a' | 'sebi-grade-a';
   id: string;
   slug:
     | 'phase-1-full'
     | 'phase-2-full'
     | 'grade-a-paper-1-full'
     | 'grade-a-paper-2-full'
-    | 'grade-a-complete-full';
+    | 'grade-a-complete-full'
+    | 'sebi-phase-1-full'
+    | 'sebi-phase-2-full';
   phase: 'Phase 1' | 'Phase 2';
   title: string;
   subtitle: string;
@@ -644,12 +648,340 @@ export const GRADE_A_COMPLETE_CBT_BLUEPRINT: FullPhaseBlueprint = {
   ]
 };
 
+export const SEBI_PHASE_1_BLUEPRINT: FullPhaseBlueprint = {
+  key: 'sebiPhase1',
+  examTrack: 'sebi-grade-a',
+  id: 'full_sebi_p1',
+  slug: 'sebi-phase-1-full',
+  phase: 'Phase 1',
+  title: 'Full-Length SEBI Grade A Phase I Exam',
+  subtitle: 'Complete 200-mark Online Screening CBT: Paper 1 (80 Qs / 100M / 60m) + Paper 2 Specialist (50 Qs × 2M = 100M / 40m).',
+  badge: 'PHASE I SCREENING · 130 Qs · 200 MARKS',
+  accentColor: '#0D47FF',
+  totalMarks: 200,
+  totalQuestions: 130,
+  totalDurationMinutes: 100,
+  negativeMarking: 0.25,
+  negativeMarkingNote: '-1/4th mark penalty per wrong MCQ across Paper 1 (1.25M/Q) & Paper 2 (2M/Q)',
+  sections: [
+    {
+      id: 'sub_sebi_ga',
+      slug: 'sebi-ga',
+      name: 'General Awareness',
+      shortName: 'GA (20 Qs)',
+      accentColor: '#0D9488',
+      totalMarks: 25,
+      durationMinutes: 15,
+      questionCount: 20,
+      mcqCount: 20,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '20 MCQs (1.25M each) covering SEBI Acts, securities market circulars, economy & last 6 months current affairs.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 9,
+          mcqDynamic: 9,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'SEBI Phase I Paper 1 General Awareness (maxMarks: 1.25 each): SEBI Act 1992, SCRA, Depositories, recent SEBI circulars (LODR/ICDR/MF/REIT), Union Budget & 2 PYQs'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_english',
+      slug: 'sebi-english',
+      name: 'English Language',
+      shortName: 'English (20 Qs)',
+      accentColor: '#EC4899',
+      totalMarks: 25,
+      durationMinutes: 15,
+      questionCount: 20,
+      mcqCount: 20,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '20 MCQs (1.25M each) covering financial reading comprehension, cloze, error detection & para jumbles.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 9,
+          mcqDynamic: 9,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'SEBI Phase I Paper 1 English Language (maxMarks: 1.25 each): Reading Comprehension inference, Error Spotting, Phrase Replacement, Double Fillers, Para Jumbles & 2 PYQs'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_quant',
+      slug: 'sebi-quant',
+      name: 'Quantitative Aptitude',
+      shortName: 'Quant (20 Qs)',
+      accentColor: '#6366F1',
+      totalMarks: 25,
+      durationMinutes: 15,
+      questionCount: 20,
+      mcqCount: 20,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '20 MCQs (1.25M each) including 2 complete 5-question DI sets plus arithmetic, quadratics & series.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 9,
+          mcqDynamic: 9,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'SEBI Phase I Paper 1 Quant (maxMarks: 1.25 each): 10 Arithmetic/Quadratic/Series/Probability Qs (incl. 2 PYQs) + 2 complete 5-question DI sets (Pie/Bar/Line/Caselet)'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_reasoning',
+      slug: 'sebi-reasoning',
+      name: 'Reasoning Aptitude',
+      shortName: 'Reasoning (20 Qs)',
+      accentColor: '#06B6D4',
+      totalMarks: 25,
+      durationMinutes: 15,
+      questionCount: 20,
+      mcqCount: 20,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '20 MCQs (1.25M each) testing floor/seating puzzles, syllogisms, coded inequalities & critical reasoning.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 9,
+          mcqDynamic: 9,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 2,
+          batchFocus: 'SEBI Phase I Paper 1 Reasoning (maxMarks: 1.25 each): Multi-variable seating/floor puzzles, reverse syllogisms, coded inequalities, coding-decoding, blood relations & 2 PYQs'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_commerce',
+      slug: 'sebi-commerce',
+      name: 'Paper 2 · Commerce & Accountancy',
+      shortName: 'Commerce (9 Qs)',
+      accentColor: '#0EA5E9',
+      totalMarks: 18,
+      durationMinutes: 7,
+      questionCount: 9,
+      mcqCount: 9,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '9 MCQs × 2 Marks covering Ind AS, cash flows, share capital, buyback, ESOPs & ratio numericals.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 5,
+          mcqDynamic: 3,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 9,
+          batchFocus: 'SEBI Paper 2 Commerce & Accountancy (ALL maxMarks: 2): Ind AS (2, 7, 12, 115, 116), Share Capital/Forfeiture/Buyback, ESOPs, Cash Flow numericals & Financial Ratios'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_management',
+      slug: 'sebi-management',
+      name: 'Paper 2 · Management',
+      shortName: 'Mgmt (8 Qs)',
+      accentColor: '#F43F5E',
+      totalMarks: 16,
+      durationMinutes: 6,
+      questionCount: 8,
+      mcqCount: 8,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '8 MCQs × 2 Marks (separate from Finance): Leadership, motivation, HRD, communication & governance.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 5,
+          mcqDynamic: 2,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 8,
+          batchFocus: 'SEBI Paper 2 Management (ALL maxMarks: 2, SEPARATE FROM FINANCE): Maslow/Herzberg/Vroom/Alderfer/McClelland, Fiedler/Blake-Mouton, HRD, Communication Barriers & Corporate Governance'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_finance',
+      slug: 'sebi-finance',
+      name: 'Paper 2 · Finance',
+      shortName: 'Finance (8 Qs)',
+      accentColor: '#10B981',
+      totalMarks: 16,
+      durationMinutes: 7,
+      questionCount: 8,
+      mcqCount: 8,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '8 MCQs × 2 Marks (separate from Management): Capital markets, derivatives, corporate finance & RBI/SEBI.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 4,
+          mcqDynamic: 3,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 8,
+          batchFocus: 'SEBI Paper 2 Finance (ALL maxMarks: 2, SEPARATE FROM MANAGEMENT): Financial Markets, Derivatives, Bond YTM/WACC/CAPM numericals, RBI/SEBI/PFRDA/IRDAI, Basel III & Public Finance'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_costing',
+      slug: 'sebi-costing',
+      name: 'Paper 2 · Costing',
+      shortName: 'Costing (8 Qs)',
+      accentColor: '#D97706',
+      totalMarks: 16,
+      durationMinutes: 7,
+      questionCount: 8,
+      mcqCount: 8,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '8 MCQs × 2 Marks covering EOQ, process costing, BEP/marginal costing, variances, budgets & lean systems.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 5,
+          mcqDynamic: 2,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 8,
+          batchFocus: 'SEBI Paper 2 Costing (ALL maxMarks: 2): EOQ, Process Costing/Equivalent Units, Marginal Costing (BEP/PV/MoS), Material/Labour Variances, Flexible/ZBB Budgets, ABC & Lean (JIT/Kaizen/Six Sigma)'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_companies_act',
+      slug: 'sebi-companies-act',
+      name: 'Paper 2 · Companies Act',
+      shortName: 'Law (9 Qs)',
+      accentColor: '#7C3AED',
+      totalMarks: 18,
+      durationMinutes: 7,
+      questionCount: 9,
+      mcqCount: 9,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '9 MCQs × 2 Marks on Companies Act 2013 Chapters III, IV, VIII, X, XI, XII, XIII & XXVII.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 6,
+          mcqDynamic: 2,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 9,
+          batchFocus: 'SEBI Paper 2 Companies Act 2013 (ALL maxMarks: 2): Exact sections & statutory thresholds from Chapters III, IV, VIII, X, XI, XII, XIII & XXVII (NCLT/NCLAT)'
+        }
+      ]
+    },
+    {
+      id: 'sub_sebi_economics',
+      slug: 'sebi-economics',
+      name: 'Paper 2 · Economics',
+      shortName: 'Econ (8 Qs)',
+      accentColor: '#F59E0B',
+      totalMarks: 16,
+      durationMinutes: 6,
+      questionCount: 8,
+      mcqCount: 8,
+      descCount: 0,
+      negativeMarking: 0.25,
+      description: '8 MCQs × 2 Marks covering elasticity, market structures, Keynesian multiplier, IS-LM, inflation & BoP.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 5,
+          mcqDynamic: 2,
+          descStatic: 0,
+          descDynamic: 0,
+          pyqCount: 1,
+          mcqOneMarkCount: 0,
+          mcqTwoMarkCount: 8,
+          batchFocus: 'SEBI Paper 2 Economics (ALL maxMarks: 2): Demand/Supply Elasticity, Indifference Curves, Monopoly/Oligopoly, National Income, Keynesian Multiplier, IS-LM, Phillips Curve, Business Cycles & BoP/FX'
+        }
+      ]
+    }
+  ]
+};
+
+export const SEBI_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
+  key: 'sebiPhase2',
+  examTrack: 'sebi-grade-a',
+  id: 'full_sebi_p2',
+  slug: 'sebi-phase-2-full',
+  phase: 'Phase 2',
+  title: 'Full-Length SEBI Grade A Phase II Exam',
+  subtitle: 'Complete 200-mark Mains selection battery (85% final merit): Paper 1 Descriptive English (100M / 60m) + Paper 2 Specialist Objective (50 Qs × 2M = 100M / 40m).',
+  badge: 'PHASE II MAINS · 53 Qs · 200 MARKS',
+  accentColor: '#8B5CF6',
+  totalMarks: 200,
+  totalQuestions: 53,
+  totalDurationMinutes: 100,
+  negativeMarking: 0.25,
+  negativeMarkingNote: '0 penalty on Paper 1 Writing · -1/4th (-0.50 on 2M) on Paper 2 MCQs',
+  sections: [
+    {
+      id: 'sub_sebi_english_writing',
+      slug: 'sebi-english-writing',
+      name: 'Paper 1 · English Writing Skills',
+      shortName: 'Paper 1: Writing',
+      accentColor: '#8B5CF6',
+      totalMarks: 100,
+      durationMinutes: 60,
+      questionCount: 3,
+      mcqCount: 0,
+      descCount: 3,
+      negativeMarking: 0,
+      description: '100 Marks Descriptive CBT: Essay (30M / ~275w) + Précis (30M / 30–40w from 100–120w passage) + Reading Comprehension (40M / 5 sub-questions).',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 0,
+          mcqDynamic: 0,
+          descStatic: 2,
+          descDynamic: 1,
+          pyqCount: 0,
+          batchFocus: 'Official SEBI Grade A Phase II Paper 1 Descriptive English (RBI/SEBI Grade A/B toughness): EXACTLY 1 Essay (maxMarks: 30, wordLimit: 275 on capital markets/ESG/AI/governance), 1 Précis Writing (maxMarks: 30, wordLimit: 40, target summary 30–40 words + apt title) with a STRICTLY 100–120 word dense formal passage, and 1 Reading Comprehension with dense financial/regulatory passage & 5 analytical sub-questions (maxMarks: 40, wordLimit: 350)'
+        }
+      ]
+    },
+    ...SEBI_PHASE_1_BLUEPRINT.sections.slice(4)
+  ]
+};
+
 export const FULL_PHASE_BLUEPRINTS: Record<FullPhaseBlueprintKey, FullPhaseBlueprint> = {
   phase1: FULL_PHASE_1_BLUEPRINT,
   phase2: FULL_PHASE_2_BLUEPRINT,
   gradeAPaper1: GRADE_A_PAPER_1_BLUEPRINT,
   gradeAPaper2: GRADE_A_PAPER_2_BLUEPRINT,
-  gradeAComplete: GRADE_A_COMPLETE_CBT_BLUEPRINT
+  gradeAComplete: GRADE_A_COMPLETE_CBT_BLUEPRINT,
+  sebiPhase1: SEBI_PHASE_1_BLUEPRINT,
+  sebiPhase2: SEBI_PHASE_2_BLUEPRINT
 };
 
 export function getFullPhaseDisplayMeta(slug?: string, name?: string) {
@@ -691,6 +1023,22 @@ export function getFullPhaseDisplayMeta(slug?: string, name?: string) {
       accentColor: '#0D9488',
       icon: 'Award',
       phase: 'Phase 1' as const
+    };
+  }
+  if (slug === 'sebi-phase-1-full') {
+    return {
+      name: name || 'Full-Length SEBI Phase I Mock',
+      accentColor: '#0D47FF',
+      icon: 'Scale',
+      phase: 'Phase 1' as const
+    };
+  }
+  if (slug === 'sebi-phase-2-full') {
+    return {
+      name: name || 'Full-Length SEBI Phase II Mock',
+      accentColor: '#8B5CF6',
+      icon: 'Award',
+      phase: 'Phase 2' as const
     };
   }
   return null;

@@ -31,8 +31,16 @@ export function Layout({ user }: { user: User }) {
   const currentOutlet = useOutlet();
   const { subjects, activeSubject, setActiveSubject, userProfile, targetExamDate, examTrack, setExamTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
+  const brandFull = isSebi ? 'SEBI GRADE A' : isGradeA ? 'RBI GRADE A' : 'RBI GRADE B';
+  const brandCompact = isSebi ? 'SEBI A' : isGradeA ? 'RBI A' : 'RBI B';
+  const scopeLabel = isSebi
+    ? 'SEBI Grade A Curriculum Scope'
+    : isGradeA
+      ? 'Grade A Curriculum Scope'
+      : 'Grade B Curriculum Scope';
 
-  const handleSwitchTrack = (nextTrack: 'grade-b' | 'grade-a') => {
+  const handleSwitchTrack = (nextTrack: 'grade-b' | 'grade-a' | 'sebi-grade-a') => {
     if (nextTrack === examTrack) return;
     setExamTrack(nextTrack);
     if (location.pathname.startsWith('/subject/') || location.pathname.startsWith('/exam/') || location.pathname.startsWith('/results/')) {
@@ -160,7 +168,9 @@ export function Layout({ user }: { user: User }) {
               <div className="flex items-center gap-2 lg:gap-2 xl:gap-3 shrink-0 min-w-0">
                 <Link to="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
                   <span className="font-heading text-[15px] sm:text-base xl:text-[15px] font-black tracking-tight text-[#141413] dark:text-[#FAF8EC] whitespace-nowrap">
-                    {isGradeA ? 'RBI GRADE A' : 'RBI GRADE B'}
+                    <span className="lg:hidden">{brandFull}</span>
+                    <span className="hidden lg:inline xl:hidden">{brandCompact}</span>
+                    <span className="hidden xl:inline">{brandFull}</span>
                   </span>
                   <span className="hidden sm:inline lg:hidden 2xl:inline text-[#66665E] dark:text-[#A3A399]">×</span>
                   <span className="hidden sm:inline-flex lg:hidden 2xl:inline-flex items-center gap-1 font-heading text-sm sm:text-base font-bold text-[#0D47FF] dark:text-[#ECD5FF] whitespace-nowrap">
@@ -169,15 +179,16 @@ export function Layout({ user }: { user: User }) {
                   </span>
                 </Link>
 
-                {/* Desktop Track Switcher (mobile/tablet uses full-label Row 2 strip below) */}
+                {/* Desktop 3-Way Track Switcher (mobile/tablet uses full-label Row 2 strip below) */}
                 <div
                   role="tablist"
-                  aria-label="Select RBI exam track"
+                  aria-label="Select exam track"
                   className="hidden lg:inline-flex items-center p-0.5 rounded-lg bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] shrink-0"
                 >
                   {([
                     { id: 'grade-b', short: 'B', label: 'Grade B' },
-                    { id: 'grade-a', short: 'A', label: 'Grade A' }
+                    { id: 'grade-a', short: 'A', label: 'Grade A' },
+                    { id: 'sebi-grade-a', short: 'S', label: 'SEBI' }
                   ] as const).map((t) => {
                     const active = examTrack === t.id;
                     return (
@@ -187,6 +198,7 @@ export function Layout({ user }: { user: User }) {
                         role="tab"
                         aria-selected={active}
                         onClick={() => handleSwitchTrack(t.id)}
+                        title={t.id === 'sebi-grade-a' ? 'SEBI Grade A' : `RBI ${t.label}`}
                         className={`relative px-1.5 xl:px-2 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           active
                             ? 'text-white dark:text-[#141413]'
@@ -213,7 +225,7 @@ export function Layout({ user }: { user: User }) {
                     whileTap={{ scale: 0.96 }}
                     transition={SPRING_TACTILE}
                     onClick={() => setShowSubjectMenu(!showSubjectMenu)}
-                    className="flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-bold bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer max-w-[116px] xl:max-w-[142px] 2xl:max-w-[152px] whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-bold bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] hover:border-[#141413] dark:hover:border-[#ECD5FF]/60 transition-colors cursor-pointer max-w-[104px] xl:max-w-[126px] 2xl:max-w-[148px] whitespace-nowrap"
                     aria-expanded={showSubjectMenu}
                     aria-label="Switch subject scope"
                     title={activeSubject ? activeSubject.name : 'All Subjects'}
@@ -247,7 +259,7 @@ export function Layout({ user }: { user: User }) {
                           className="absolute top-full left-0 mt-2 w-64 rounded-xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#FAF8EC]/70 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF] p-2 z-50 origin-top-left will-change-transform"
                         >
                           <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] border-b border-[#E5E1CE] dark:border-[#2E2E2A] mb-1">
-                            {isGradeA ? 'Grade A Curriculum Scope' : 'Grade B Curriculum Scope'}
+                            {scopeLabel}
                           </div>
 
                           <motion.button
@@ -438,12 +450,13 @@ export function Layout({ user }: { user: User }) {
             <div className="lg:hidden pb-2.5 pt-0.5 flex items-center gap-2 border-t border-[#E5E1CE]/60 dark:border-[#2E2E2A]/60">
               <div
                 role="tablist"
-                aria-label="Select RBI exam track"
+                aria-label="Select exam track"
                 className="inline-flex items-center p-0.5 rounded-xl bg-[#F3F0E0] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] shrink-0"
               >
                 {([
-                  { id: 'grade-b', label: 'Grade B' },
-                  { id: 'grade-a', label: 'Grade A' }
+                  { id: 'grade-b', label: 'RBI B', title: 'RBI Grade B' },
+                  { id: 'grade-a', label: 'RBI A', title: 'RBI Grade A' },
+                  { id: 'sebi-grade-a', label: 'SEBI', title: 'SEBI Grade A' }
                 ] as const).map((t) => {
                   const active = examTrack === t.id;
                   return (
@@ -452,8 +465,9 @@ export function Layout({ user }: { user: User }) {
                       type="button"
                       role="tab"
                       aria-selected={active}
+                      title={t.title}
                       onClick={() => handleSwitchTrack(t.id)}
-                      className={`relative px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`relative px-2 py-1.5 min-h-[34px] rounded-lg text-[10px] font-mono font-bold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'text-white dark:text-[#141413]'
                           : 'text-[#66665E] dark:text-[#A3A399] hover:text-[#141413] dark:hover:text-[#FAF8EC]'
@@ -512,7 +526,7 @@ export function Layout({ user }: { user: User }) {
                         className="fixed inset-x-3.5 top-[106px] sm:top-[112px] sm:left-auto sm:right-auto sm:w-80 rounded-2xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#FAF8EC]/70 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF] p-2.5 z-50"
                       >
                         <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] border-b border-[#E5E1CE] dark:border-[#2E2E2A] mb-1.5">
-                          {isGradeA ? 'Grade A Curriculum Scope' : 'Grade B Curriculum Scope'}
+                          {scopeLabel}
                         </div>
 
                         <button
@@ -721,7 +735,7 @@ export function Layout({ user }: { user: User }) {
                 <EqualizerBars barCount={5} colorClass="bg-[#ECD5FF]" heightClass="h-4" />
                 <div className="leading-tight">
                   <span className="block font-mono text-[9px] uppercase tracking-widest text-[#A3A399]">
-                    {isGradeA ? 'GRADE A EXAM IN' : 'GRADE B EXAM IN'}
+                    {isSebi ? 'SEBI GRADE A IN' : isGradeA ? 'GRADE A EXAM IN' : 'GRADE B EXAM IN'}
                   </span>
                   <span className="font-mono text-xs font-bold tabular-nums text-white">
                     {countdownText}

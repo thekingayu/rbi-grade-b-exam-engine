@@ -23,6 +23,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const navigate = useNavigate();
   const { subjects, examTrack, setExamTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -60,16 +61,30 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   }, [isOpen]);
 
   const quickLinks = [
-    {
-      label: isGradeA ? 'Switch Track to RBI Grade B' : 'Switch Track to RBI Grade A',
-      action: () => {
-        setExamTrack(isGradeA ? 'grade-b' : 'grade-a');
-        navigate('/');
-        onClose();
-      },
-      icon: RotateCcw,
-      badge: isGradeA ? 'Grade B' : 'Grade A'
-    },
+    ...(examTrack !== 'grade-b'
+      ? [{
+          label: 'Switch Track to RBI Grade B',
+          action: () => { setExamTrack('grade-b'); navigate('/'); onClose(); },
+          icon: RotateCcw,
+          badge: 'Grade B'
+        }]
+      : []),
+    ...(examTrack !== 'grade-a'
+      ? [{
+          label: 'Switch Track to RBI Grade A',
+          action: () => { setExamTrack('grade-a'); navigate('/'); onClose(); },
+          icon: RotateCcw,
+          badge: 'Grade A'
+        }]
+      : []),
+    ...(examTrack !== 'sebi-grade-a'
+      ? [{
+          label: 'Switch Track to SEBI Grade A',
+          action: () => { setExamTrack('sebi-grade-a'); navigate('/'); onClose(); },
+          icon: RotateCcw,
+          badge: 'SEBI'
+        }]
+      : []),
     { label: 'Officer Profile & Pass', path: '/profile', icon: UserIcon, badge: 'Profile' },
     { label: 'Command Center', path: '/', icon: Compass, badge: 'Home' },
     { label: 'Start New Exam Wizard', path: '/new', icon: Plus, badge: 'Exam' },
@@ -172,7 +187,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#66665E] dark:text-[#A3A399] px-2 block mb-1.5">
-                  {isGradeA ? 'RBI Grade A Subjects' : 'RBI Grade B Subjects'}
+                  {isSebi ? 'SEBI Grade A Subjects' : isGradeA ? 'RBI Grade A Subjects' : 'RBI Grade B Subjects'}
                 </span>
                 <div className="space-y-1">
                   {filteredSubjects.map((s) => (

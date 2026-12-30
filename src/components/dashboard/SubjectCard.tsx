@@ -26,7 +26,20 @@ const ACCENT_PAIRINGS: Record<string, string> = {
   'grade-a-reasoning': '#0EA5E9',
   'grade-a-quant': '#4F46E5',
   'grade-a-english': '#F43F5E',
-  'grade-a-english-writing': '#6366F1'
+  'grade-a-english-writing': '#6366F1',
+  finance: '#059669',
+  management: '#E11D48',
+  'sebi-ga': '#14B8A6',
+  'sebi-english': '#F43F5E',
+  'sebi-quant': '#4F46E5',
+  'sebi-reasoning': '#0EA5E9',
+  'sebi-commerce': '#0284C7',
+  'sebi-management': '#E11D48',
+  'sebi-finance': '#059669',
+  'sebi-costing': '#B45309',
+  'sebi-companies-act': '#6D28D9',
+  'sebi-economics': '#EA580C',
+  'sebi-english-writing': '#6366F1'
 };
 
 export function SubjectCard({ subject, tests }: SubjectCardProps) {

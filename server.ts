@@ -146,22 +146,32 @@ function safeJsonParse(text: string): any {
 }
 
 function resolveTrackAndCanonicalSlug(rawSlug: string, rawTrack?: string): {
-  examTrack: 'grade-a' | 'grade-b';
+  examTrack: 'grade-a' | 'grade-b' | 'sebi-grade-a';
   canonicalSlug: string;
 } {
   const s = String(rawSlug || 'general-awareness').trim().toLowerCase();
-  const isGradeA = rawTrack === 'grade-a' || s.startsWith('grade-a-');
-  const stripped = s.startsWith('grade-a-') ? s.slice('grade-a-'.length) : s;
+  const isSebi = rawTrack === 'sebi-grade-a' || s.startsWith('sebi-');
+  const isGradeA = !isSebi && (rawTrack === 'grade-a' || s.startsWith('grade-a-'));
+  const stripped = s.startsWith('sebi-')
+    ? s.slice('sebi-'.length)
+    : s.startsWith('grade-a-')
+      ? s.slice('grade-a-'.length)
+      : s;
   const canonicalSlug = stripped === 'ga' ? 'general-awareness' : stripped;
   return {
-    examTrack: isGradeA ? 'grade-a' : 'grade-b',
+    examTrack: isSebi ? 'sebi-grade-a' : isGradeA ? 'grade-a' : 'grade-b',
     canonicalSlug
   };
 }
 
-function getDifficultyDirective(difficulty: string, subjectSlug: string, examTrack: 'grade-a' | 'grade-b' = 'grade-b'): string {
+function getDifficultyDirective(difficulty: string, subjectSlug: string, examTrack: 'grade-a' | 'grade-b' | 'sebi-grade-a' = 'grade-b'): string {
   const normalized = (difficulty || 'Hard').toLowerCase();
-  const examLabel = examTrack === 'grade-a' ? 'RBI GRADE A (GENERAL)' : 'RBI GRADE B';
+  const examLabel =
+    examTrack === 'sebi-grade-a'
+      ? 'SEBI GRADE A (GENERAL)'
+      : examTrack === 'grade-a'
+        ? 'RBI GRADE A (GENERAL)'
+        : 'RBI GRADE B';
 
   if (normalized === 'easy') {
     return `
@@ -232,6 +242,26 @@ DIFFICULTY CALIBRATION — OFFICIAL ${examLabel} STANDARD:
 - EXTREME FINANCE & MANAGEMENT MANDATE (LEGACY COMBINED PAPER):
   * Chained Financial Numericals: DuPont ROE, WACC, Modified Duration, YTM, Levered Beta, DSCR, Basel III CET-1/CCB/D-SIB surcharges.
   * Governance & Organizational Behavior: Realistic Boardroom Caselets, Code-Combination Statements, and Match-the-Theorist/Committee.`;
+  } else if (subjectSlug === 'commerce') {
+    subjectExtremeSpecs = `
+- EXTREME COMMERCE & ACCOUNTANCY MANDATE (CA INTER + SEBI GRADE A PAPER 2 CALIBRE):
+  * Cover Ind AS (2, 7, 12, 33, 115, 116, 109), Cash Flow Statements (indirect method numericals), Share Capital (forfeiture, reissue, bonus, rights, buyback thresholds), ESOP accounting, Redemption of Preference Shares/Debentures, Schedule III presentation & Financial Ratio numericals.
+  * Require multi-step numerical derivations and exact Ind AS recognition/measurement rules with adversarial near-miss distractors.`;
+  } else if (subjectSlug === 'costing') {
+    subjectExtremeSpecs = `
+- EXTREME COSTING MANDATE (CMA INTER + SEBI GRADE A PAPER 2 CALIBRE):
+  * Cover EOQ/reorder numericals, Job/Batch/Contract/Process Costing (normal/abnormal loss, equivalent production), Marginal Costing (BEP, P/V ratio, Margin of Safety, key factor), Standard Costing & Variance Analysis (material, labour, overhead), Flexible/Zero-Based Budgeting, ABC, and Lean systems (JIT, Kaizen, 5S, TPM, Six Sigma, Value Chain).
+  * Construct 2–3 step quantitative traps (e.g., forgetting abnormal gain credit or mixing fixed vs variable overhead absorption).`;
+  } else if (subjectSlug === 'companies-act') {
+    subjectExtremeSpecs = `
+- EXTREME COMPANIES ACT 2013 MANDATE (CS EXECUTIVE + SEBI GRADE A PAPER 2 CALIBRE):
+  * Strictly test Chapters III (Secs 23–42), IV (Secs 43–72), VIII (Secs 123–127), X (Secs 139–148), XI (Secs 149–172), XII (Secs 173–195), XIII (Secs 196–205) & XXVII (Secs 407–434).
+  * Test exact statutory thresholds (paid-up capital, turnover, net worth, borrowing limits, quorum, filing days, penalty amounts, cooling-off periods, rotation limits & NCLT/NCLAT appeal windows).`;
+  } else if (subjectSlug === 'economics') {
+    subjectExtremeSpecs = `
+- EXTREME ECONOMICS MANDATE (SEBI GRADE A PAPER 2 + IES CALIBRE):
+  * Cover Microeconomics (price/cross/income elasticity, indifference curves, income vs substitution effects, monopoly/oligopoly/kinked demand/game theory) & Macroeconomics (GDP/GNP identities, Keynesian multiplier/accelerator, MEC, IS-LM policy shifts, Phillips curve, business cycles, BoP accounts & exchange rate regimes).
+  * Include quantitative elasticity/multiplier/IS-LM numericals and multi-statement curve-shift reasoning.`;
   } else if (subjectSlug === 'english-writing') {
     subjectExtremeSpecs = `
 - EXTREME WRITING MANDATE (RBI GRADE A, RBI GRADE B & SEBI GRADE A CALIBRE):
@@ -254,7 +284,12 @@ STRICT ANTI-SOFTBALL & OPTION DIVERSITY RULES:
 
 function buildSubjectPrompt(rawSubjectSlug: string, subjectName: string, config: any, extractedText: string): string {
   const { examTrack, canonicalSlug: subjectSlug } = resolveTrackAndCanonicalSlug(rawSubjectSlug, config?.examTrack);
-  const examLabel = examTrack === 'grade-a' ? 'RBI Grade A (General)' : 'RBI Grade B';
+  const examLabel =
+    examTrack === 'sebi-grade-a'
+      ? 'SEBI Grade A (General)'
+      : examTrack === 'grade-a'
+        ? 'RBI Grade A (General)'
+        : 'RBI Grade B';
   const pyqCount = typeof config.pyqCount === 'number' ? config.pyqCount : 0;
   const totalMcqs = (config.mcqStatic || 0) + (config.mcqDynamic || 0) + pyqCount;
   const totalDescs = (config.descStatic || 0) + (config.descDynamic || 0);
@@ -871,6 +906,105 @@ Anchor Static questions to classic Finance numericals/Basel III & Management the
     }
   ]
 }`;
+  } else if (subjectSlug === 'english-writing' && examTrack === 'sebi-grade-a') {
+    subjectSpecificRules = `
+SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - SEBI GRADE A PHASE II PAPER 1 | 100 MARKS / 60 MIN):
+100-mark official descriptive keyboard-typed examination consisting of EXACTLY 3 tasks totaling 100 marks:
+1. QUESTION 1 — ESSAY WRITING (maxMarks: 30, wordLimit: 275, sourceTag: "Static"):
+   - Authoritative essay topic on Indian capital markets, ESG disclosures, AI in securities surveillance, corporate governance, or macro-financial policy (~250–300 words).
+   - Set "maxMarks": 30 and "wordLimit": 275.
+2. QUESTION 2 — PRÉCIS WRITING (maxMarks: 30, wordLimit: 40, sourceTag: "Static"):
+   - CRITICAL LENGTH RULE (OFFICIAL RBI GRADE A/B & SEBI GRADE A PATTERN): Inside "text", you MUST include a COMPLETE, cohesive, ultra-dense formal securities-market / economic / regulatory passage that is STRICTLY 100–120 WORDS LONG (NEVER 200, 300, or 350 words! Count the passage words before finalizing).
+   - Precede the passage with instructions to write a précis strictly in 30–40 words (about one-third of its original length) and give it a suitable 4–7 word title.
+   - Set "maxMarks": 30 and "wordLimit": 40.
+   - The "modelAnswer" MUST contain "Title: ..." followed by a tightly paraphrased 30–40 word précis.
+3. QUESTION 3 — READING COMPREHENSION (maxMarks: 40, wordLimit: 350, sourceTag: "Dynamic"):
+   - Inside "text", include a COMPLETE ~350–400 word dense financial/corporate/regulatory editorial passage followed by 5 numbered analytical sub-questions (Q1–Q5) requiring concise answers in the candidate's own words.
+   - Set "maxMarks": 40 and "wordLimit": 350.
+CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly.`;
+
+    jsonSchemaExample = `{
+  "questions": [
+    {
+      "type": "Descriptive",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "Paper 1 · Essay Writing (30 Marks)",
+      "text": "Write a well-structured essay of approximately 250–300 words on:\\n\\n'Passive Indexation and Market Efficiency: Opportunities and Governance Risks in India’s Equity Markets.'",
+      "maxMarks": 30,
+      "wordLimit": 275,
+      "markingScheme": {
+        "Content & Market Insight": 10.0,
+        "Structure & Logical Flow": 8.0,
+        "Grammar & Formal Register": 7.0,
+        "Introduction & Conclusion": 5.0
+      },
+      "modelAnswer": "### Passive Indexation and Corporate Governance in India\\n\\nPassive investing through ETFs and index funds has lowered intermediation costs while deepening equity liquidity..."
+    },
+    {
+      "type": "Descriptive",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "Paper 1 · Précis Writing (30 Marks)",
+      "text": "Write a précis of the following passage in 30–40 words (about one-third of its original length) and provide a suitable title:\\n\\nAccelerating retail participation in equity derivatives has transformed domestic market liquidity, yet securities regulators increasingly warn that speculative short-term contracts distort price discovery and expose uninformed households to asymmetric losses. Although low-cost mobile brokerages and instant digital onboarding have broadened capital-market access, behavioral biases frequently override risk disclosures during volatile expiry sessions. Simply banning derivative products could impair legitimate institutional hedging and drive trading activity toward opaque offshore venues. Consequently, market supervisors favor calibrated safeguards—including stricter contract sizing, upfront margin compliance, enhanced suitability warnings, and investor-literacy mandates—to preserve market depth while curbing systemic retail fragility and sustaining long-term trust in transparent capital formation.",
+      "maxMarks": 30,
+      "wordLimit": 40,
+      "markingScheme": {
+        "Accuracy & Core Idea Retention": 10.0,
+        "Brevity & Word-Limit Adherence (30–40w)": 8.0,
+        "Apt Title & Paraphrasing": 6.0,
+        "Grammatical Clarity & Tone": 6.0
+      },
+      "modelAnswer": "Title: Curbing Retail Speculation Without Stifling Liquidity\\n\\nSurging retail derivatives trading boosts liquidity but exposes investors to losses and distorts pricing. Rather than outright bans, regulators prefer calibrated margins, contract sizing, and investor education to preserve hedging while safeguarding market integrity."
+    },
+    {
+      "type": "Descriptive",
+      "sourceTag": "Dynamic",
+      "isPyq": false,
+      "topic": "Paper 1 · Reading Comprehension (40 Marks)",
+      "text": "Read the passage carefully and answer all 5 questions in your own words:\\n\\n[Full 380-word financial/regulatory editorial passage...]\\n\\n1. What core tension does the author identify?\\n2. Why are disclosure reforms alone insufficient?\\n3. Explain the governance externality discussed.\\n4. What enforcement trade-off confronts supervisors?\\n5. Suggest a contextual meaning for a highlighted phrase.",
+      "maxMarks": 40,
+      "wordLimit": 350,
+      "markingScheme": {
+        "Inferential & Factual Comprehension (Q1-Q5)": 20.0,
+        "Paraphrasing & Original Expression": 12.0,
+        "Clarity & Conciseness": 8.0
+      },
+      "modelAnswer": "1. The author highlights how rapid capital inflows outpace governance oversight..."
+    }
+  ]
+}`;
+  } else if (subjectSlug === 'commerce' || subjectSlug === 'costing' || subjectSlug === 'companies-act' || subjectSlug === 'economics') {
+    const sebiDomainNotes: Record<string, string> = {
+      commerce: 'Ind AS (2, 7, 12, 33, 109, 115, 116), Cash Flow numericals, Share Capital (issue, forfeiture, reissue, bonus, rights, buyback), ESOPs, Redemption of Preference Shares/Debentures, Schedule III & Financial Ratios.',
+      costing: 'EOQ, Inventory control, Job/Batch/Contract/Process Costing (normal/abnormal loss, equivalent units), Marginal Costing (BEP, P/V ratio, Margin of Safety, key factor), Standard Costing Variances, Flexible/ZBB Budgets, ABC & Lean systems (JIT, Kaizen, 5S, TPM, Six Sigma, Value Chain).',
+      'companies-act': 'Companies Act 2013 Chapters III (Secs 23–42), IV (Secs 43–72), VIII (Secs 123–127), X (Secs 139–148), XI (Secs 149–172), XII (Secs 173–195), XIII (Secs 196–205) & XXVII (Secs 407–434 NCLT/NCLAT) — exact sections, quorums, thresholds, cooling-off periods & penalties.',
+      economics: 'Microeconomics (elasticity, utility, indifference curves, production/cost curves, monopoly/oligopoly/equilibrium) & Macroeconomics (GDP/GNP, Keynesian multiplier/accelerator, MEC, IS-LM, Phillips curve, business cycles, BoP & FX regimes).'
+    };
+    subjectSpecificRules = `
+SUBJECT-SPECIFIC MANDATE (${subjectName.toUpperCase()} - SEBI GRADE A PAPER 2 SPECIALIST):
+CORE SYLLABUS SCOPE: ${sebiDomainNotes[subjectSlug]}
+- Category 1: "${primaryMcqLabel}" -> Generate EXACTLY ${mcq1Count} MCQs with "sourceTag": "Static".
+- Category 2: "${secondaryMcqLabel}" -> Generate EXACTLY ${mcq2Count} MCQs with "sourceTag": "Dynamic".
+${pyqCount > 0 ? `- Authentic PYQs -> Generate EXACTLY ${pyqCount} questions with "isPyq": true.` : ''}
+- Every MCQ MUST have EXACTLY 5 distinct options and a crystal-clear step-by-step explanation (including exact formula/section number where applicable).
+- ZERO drift into unrelated subjects (keep Management strictly separate from Finance, Costing strictly separate from Commerce, etc.).`;
+
+    jsonSchemaExample = `{
+  "questions": [
+    {
+      "type": "MCQ",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "${config.targetTopic || subjectName}",
+      "text": "Realistic SEBI Grade A Paper 2 analytical or numerical question...",
+      "options": ["Option 1", "Option 2", "Option 3", "Option 4", "Option 5"],
+      "correctAnswer": "Option 1",
+      "explanation": "Step-by-step derivation or exact statutory citation explaining why Option 1 is correct.",
+      "maxMarks": 2
+    }
+  ]
+}`;
   } else if (subjectSlug === 'english-writing' && examTrack === 'grade-a') {
     subjectSpecificRules = `
 SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE A PAPER 2 | RBI/SEBI CALIBRE):
@@ -1117,7 +1251,7 @@ Output valid JSON matching this neutral note-grounded schema:
 }`;
   }
 
-  return `You are the Chief Examiner and Principal Paper Setter on the Services Selection Board for the Reserve Bank of India (${examLabel}).
+  return `You are the Chief Examiner and Principal Paper Setter for the ${examTrack === 'sebi-grade-a' ? 'Securities and Exchange Board of India (SEBI)' : 'Reserve Bank of India'} (${examLabel}).
 You must construct an exceptionally rigorous mock examination that matches the exact difficulty configuration requested.
 
 SUBJECT: "${subjectName}"
@@ -1137,7 +1271,7 @@ MANDATORY EXAMINATION STANDARDS:
 3. QUESTION COUNT ENFORCEMENT:
    - Output EXACTLY ${mcq1Count} MCQs with "sourceTag": "Static" and "isPyq": false.
    - Output EXACTLY ${mcq2Count} MCQs with "sourceTag": "Dynamic" and "isPyq": false.
-   ${pyqCount > 0 ? `- Output EXACTLY ${pyqCount} Authentic PYQs with "isPyq": true, "pyqYear": "${examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B'} [Year]", and "sourceTag": "Static".` : ''}
+   ${pyqCount > 0 ? `- Output EXACTLY ${pyqCount} Authentic PYQs with "isPyq": true, "pyqYear": "${examTrack === 'sebi-grade-a' ? 'SEBI Grade A' : examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B'} [Year]", and "sourceTag": "Static".` : ''}
    - Output EXACTLY ${desc1Count} Descriptive questions with "sourceTag": "Static".
    - Output EXACTLY ${desc2Count} Descriptive questions with "sourceTag": "Dynamic".
 
@@ -1160,7 +1294,7 @@ app.post('/api/generate-questions', async (req, res) => {
     const rawNotes = String(extractedText || '').trim();
     const isPlaceholderNote =
       /^Uploaded note for /i.test(rawNotes) ||
-      /^(?:Focus examination curriculum|RBI Grade [AB] Subject Examination)/i.test(rawNotes);
+      /^(?:Focus examination curriculum|RBI Grade [AB] Subject Examination|SEBI Grade A Subject Examination)/i.test(rawNotes);
     const isNoteGrounded = sourceMode === 'upload' || sourceMode === 'existing_notes';
 
     if (isNoteGrounded && (rawNotes.length < 40 || isPlaceholderNote)) {
@@ -1394,7 +1528,7 @@ app.post('/api/generate-questions', async (req, res) => {
           type: 'MCQ' as const,
           sourceTag,
           isPyq: isNoteGrounded ? false : Boolean(q.isPyq),
-          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
+          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'sebi-grade-a' ? 'SEBI Grade A' : examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
           topic: fallbackTopic,
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1447,7 +1581,7 @@ app.post('/api/generate-questions', async (req, res) => {
           type: 'Descriptive' as const,
           sourceTag,
           isPyq: isNoteGrounded ? false : Boolean(q.isPyq),
-          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
+          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'sebi-grade-a' ? 'SEBI Grade A' : examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
           topic: q.topic || config.targetTopic || (sourceTag === 'Dynamic' ? 'Macroeconomic Policy & Structural Reforms' : 'Monetary Policy & Financial Architecture'),
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1580,24 +1714,32 @@ app.post('/api/evaluate-descriptive', async (req, res) => {
       ? question.markingScheme
       : defaultScheme;
 
-    const isGradeA = question?.examTrack === 'grade-a' || String(question?.subjectSlug || '').startsWith('grade-a-');
+    const isSebi = question?.examTrack === 'sebi-grade-a' || String(question?.subjectSlug || '').startsWith('sebi-');
+    const isGradeA = !isSebi && (question?.examTrack === 'grade-a' || String(question?.subjectSlug || '').startsWith('grade-a-'));
     const isEnglishWriting =
       question?.subjectSlug === 'english-writing' ||
       question?.subjectSlug === 'grade-a-english-writing' ||
+      question?.subjectSlug === 'sebi-english-writing' ||
       question?.sectionId === 'sub_english_writing' ||
       question?.sectionId === 'sub_ga_english_writing' ||
+      question?.sectionId === 'sub_sebi_english_writing' ||
       isPrecis ||
       maxMarks >= 30;
 
     const isManagement =
       question?.subjectSlug === 'management' ||
-      question?.sectionId === 'sub_management';
+      question?.subjectSlug === 'sebi-management' ||
+      question?.sectionId === 'sub_management' ||
+      question?.sectionId === 'sub_sebi_management';
 
     const evaluatorPersona = isEnglishWriting
-      ? isGradeA
-        ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills), calibrated strictly to RBI Grade A, RBI Grade B, and SEBI Grade A descriptive toughness.
+      ? isSebi
+        ? `You are the Chief Examiner for SEBI Grade A (General) Phase II Paper 1 (Descriptive English — Essay 30M, Précis 30M, RC 40M), calibrated strictly to SEBI Grade A and RBI Grade A/B descriptive toughness.
+Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~250–300w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage, concise answers for RC).`
+        : isGradeA
+          ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills), calibrated strictly to RBI Grade A, RBI Grade B, and SEBI Grade A descriptive toughness.
 Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~300–350w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage).`
-        : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension), calibrated strictly to RBI Grade B, RBI Grade A, and SEBI Grade A descriptive toughness.
+          : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension), calibrated strictly to RBI Grade B, RBI Grade A, and SEBI Grade A descriptive toughness.
 Evaluate the candidate's written submission on editorial coherence, formal register, structural flow, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~400w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage, concise answers for RC). Do NOT penalize an English Précis or RC for omitting RBI statutory sections unless relevant to the source text.`
       : isManagement
         ? `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B Phase II — Management Paper.
@@ -1652,7 +1794,7 @@ ${question.modelAnswer || "Comprehensive model answer with definitions, statutor
 Output valid JSON matching this exact schema:
 {
   "totalScore": 7.5, // Number out of ${maxMarks} (sum of criteria scores)
-  "evaluationSummary": "Concise 2-3 sentence executive summary assessing the answer against ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} & SEBI Grade A descriptive standards.",
+  "evaluationSummary": "Concise 2-3 sentence executive summary assessing the answer against ${isSebi ? 'SEBI Grade A' : isGradeA ? 'RBI Grade A' : 'RBI Grade B'} descriptive standards.",
   "scoreBreakdown": ${JSON.stringify(Object.fromEntries(Object.entries(effectiveScheme).map(([k, v]) => [k, Number(((v as number) * 0.7).toFixed(1))])))} ,
   "keyStrengths": [
     "Identified key concepts and definitions accurately",
@@ -1785,10 +1927,18 @@ app.post('/api/generate-overall-feedback', async (req, res) => {
       })
     };
 
+    const isSebiFeedback =
+      test?.examTrack === 'sebi-grade-a' ||
+      String(test?.subjectSlug || '').startsWith('sebi-');
     const isGradeAFeedback =
-      test?.examTrack === 'grade-a' ||
-      String(test?.subjectSlug || '').startsWith('grade-a-');
-    const examTrackTitle = isGradeAFeedback ? 'RBI Grade A (General)' : 'RBI Grade B';
+      !isSebiFeedback &&
+      (test?.examTrack === 'grade-a' ||
+        String(test?.subjectSlug || '').startsWith('grade-a-'));
+    const examTrackTitle = isSebiFeedback
+      ? 'SEBI Grade A (General)'
+      : isGradeAFeedback
+        ? 'RBI Grade A (General)'
+        : 'RBI Grade B';
 
     const prompt = `You are a senior ${examTrackTitle} exam coach. 
 Based on the student's mock exam performance summary below, provide an overall feedback report.
@@ -2000,10 +2150,23 @@ app.post('/api/generate-flashcards', flashcardUpload.array('files', 8), async (r
   const startedMs = Date.now();
   try {
     const files: Express.Multer.File[] = Array.isArray(req.files) ? req.files : [];
-    const examTrack = req.body.examTrack === 'grade-a' || String(req.body.subjectSlug || '').startsWith('grade-a-') ? 'grade-a' : 'grade-b';
-    const examTrackLabel = examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B';
+    const examTrack =
+      req.body.examTrack === 'sebi-grade-a' || String(req.body.subjectSlug || '').startsWith('sebi-')
+        ? 'sebi-grade-a'
+        : req.body.examTrack === 'grade-a' || String(req.body.subjectSlug || '').startsWith('grade-a-')
+          ? 'grade-a'
+          : 'grade-b';
+    const examTrackLabel =
+      examTrack === 'sebi-grade-a'
+        ? 'SEBI Grade A'
+        : examTrack === 'grade-a'
+          ? 'RBI Grade A'
+          : 'RBI Grade B';
     const subjectName = String(req.body.subjectName || `${examTrackLabel} General`).trim().slice(0, 140);
-    const subjectSlug = String(req.body.subjectSlug || (examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness')).trim().slice(0, 80);
+    const subjectSlug = String(
+      req.body.subjectSlug ||
+        (examTrack === 'sebi-grade-a' ? 'sebi-ga' : examTrack === 'grade-a' ? 'grade-a-ga' : 'general-awareness')
+    ).trim().slice(0, 80);
     const topicHint = String(req.body.topic || '').trim().slice(0, 200);
     const extraNotesText = String(req.body.extraNotesText || '').trim().slice(0, 28000);
     const requestedCount = Math.min(24, Math.max(6, parseInt(String(req.body.cardCount || '12'), 10) || 12));

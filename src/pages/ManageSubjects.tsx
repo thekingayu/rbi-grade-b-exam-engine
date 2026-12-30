@@ -38,6 +38,8 @@ const PRESET_ACCENT_COLORS = [
 export function ManageSubjects({ user: _user }: { user: User }) {
   const { subjects, updateSubject, resetSubjectsToDefault, examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
+  const trackLabel = isSebi ? 'SEBI Grade A' : isGradeA ? 'RBI Grade A' : 'RBI Grade B';
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
 
   const handleSave = (e: React.FormEvent) => {
@@ -67,7 +69,7 @@ export function ManageSubjects({ user: _user }: { user: User }) {
           <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[#141413] dark:text-[#FAF8EC] flex items-center gap-2.5 tracking-tight">
             <SlidersHorizontal className="w-6 h-6 text-[#0D47FF] dark:text-[#ECD5FF] shrink-0" />
             <span>
-              Manage {isGradeA ? 'RBI Grade A' : 'RBI Grade B'}{' '}
+              Manage {trackLabel}{' '}
               <span className="font-editorial-italic font-normal text-[#0D47FF] dark:text-[#ECD5FF]">
                 Examination Subjects
               </span>
@@ -80,7 +82,7 @@ export function ManageSubjects({ user: _user }: { user: User }) {
 
         <button
           onClick={() => {
-            if (window.confirm(`Reset all subjects back to standard ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} defaults?`)) {
+            if (window.confirm(`Reset all subjects back to standard ${trackLabel} defaults?`)) {
               resetSubjectsToDefault();
             }
           }}

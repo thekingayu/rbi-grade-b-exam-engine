@@ -270,7 +270,13 @@ export async function evaluateAndPersistTest(
 
     descProgressCount++;
     const progressPct = 20 + Math.round((descProgressCount / Math.max(1, descIndices.length)) * 55);
-    onProgress?.(`Evaluating descriptive answer ${descProgressCount} of ${descIndices.length} (RBI Grade B Standard)...`, progressPct);
+    const trackLabel =
+      testData.examTrack === 'sebi-grade-a' || String(testData.subjectSlug || '').startsWith('sebi-')
+        ? 'SEBI Grade A'
+        : testData.examTrack === 'grade-a' || String(testData.subjectSlug || '').startsWith('grade-a-')
+          ? 'RBI Grade A'
+          : 'RBI Grade B';
+    onProgress?.(`Evaluating descriptive answer ${descProgressCount} of ${descIndices.length} (${trackLabel} Standard)...`, progressPct);
   };
 
   for (let i = 0; i < descIndices.length; i += 2) {
@@ -399,9 +405,11 @@ export async function evaluateAndPersistTest(
 
       if (isMistake) {
         const resolvedTrack =
-          testData.examTrack === 'grade-a' || String(qSubjectSlug || '').startsWith('grade-a-')
-            ? 'grade-a'
-            : 'grade-b';
+          testData.examTrack === 'sebi-grade-a' || String(qSubjectSlug || '').startsWith('sebi-')
+            ? 'sebi-grade-a'
+            : testData.examTrack === 'grade-a' || String(qSubjectSlug || '').startsWith('grade-a-')
+              ? 'grade-a'
+              : 'grade-b';
         const mistakeId = `mistake_${testId}_${qId}`;
         const mistakeData = sanitizeForFirestore({
           id: mistakeId,

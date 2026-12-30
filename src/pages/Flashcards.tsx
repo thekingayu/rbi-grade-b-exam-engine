@@ -58,6 +58,7 @@ import {
 import {
   isSyncDocument,
   matchesExamTrack,
+  inferExamTrackFromSlug,
   handleFirestoreError,
   OperationType
 } from '../utils/firestore';
@@ -185,6 +186,8 @@ async function compressImageForFastUpload(file: File): Promise<File> {
 export function Flashcards({ user }: { user: User }) {
   const { subjects, activeSubject, examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
+  const trackLabel = isSebi ? 'SEBI Grade A' : isGradeA ? 'RBI Grade A' : 'RBI Grade B';
   const [searchParams, setSearchParams] = useSearchParams();
 
   const usableSubjects = useMemo(
@@ -226,21 +229,21 @@ export function Flashcards({ user }: { user: User }) {
 
   // Track-isolated live slices
   const decks = useMemo(
-    () => allDecks.filter((d) => matchesExamTrack(d.examTrack || (d.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    () => allDecks.filter((d) => matchesExamTrack(d.examTrack || inferExamTrackFromSlug(d.subjectSlug), examTrack)),
     [allDecks, examTrack]
   );
   const sessions = useMemo(
-    () => allSessions.filter((s) => matchesExamTrack(s.examTrack || (s.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    () => allSessions.filter((s) => matchesExamTrack(s.examTrack || inferExamTrackFromSlug(s.subjectSlug), examTrack)),
     [allSessions, examTrack]
   );
   const savedNotes = useMemo(
-    () => allSavedNotes.filter((n) => matchesExamTrack(n.examTrack || (n.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'), examTrack)),
+    () => allSavedNotes.filter((n) => matchesExamTrack(n.examTrack || inferExamTrackFromSlug(n.subjectSlug), examTrack)),
     [allSavedNotes, examTrack]
   );
 
   // Create Studio state
   const [selectedSubjectSlug, setSelectedSubjectSlug] = useState<string>(
-    searchParams.get('subject') || activeSubject?.slug || usableSubjects[0]?.slug || (isGradeA ? 'grade-a-ga' : 'general-awareness')
+    searchParams.get('subject') || activeSubject?.slug || usableSubjects[0]?.slug || (isSebi ? 'sebi-ga' : isGradeA ? 'grade-a-ga' : 'general-awareness')
   );
   const [uploadedFiles, setUploadedFiles] = useState<UploadedPreviewFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -569,7 +572,7 @@ export function Flashcards({ user }: { user: User }) {
     const fallbackDeck: FlashcardDeck = existingDeck || {
       id: session.deckId,
       userId: session.userId,
-      examTrack: session.examTrack || (session.subjectSlug?.startsWith('grade-a-') ? 'grade-a' : 'grade-b'),
+      examTrack: session.examTrack || inferExamTrackFromSlug(session.subjectSlug),
       subjectId: session.subjectId,
       subjectSlug: session.subjectSlug,
       subjectName: session.subjectName,
@@ -998,7 +1001,7 @@ export function Flashcards({ user }: { user: User }) {
                       STEP 01 · SUBJECT CLASSIFICATION
                     </span>
                     <h2 className="font-heading text-lg font-black text-[#141413] dark:text-[#FAF8EC]">
-                      Choose {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Subject
+                      Choose {trackLabel} Subject
                     </h2>
                   </div>
                   {selectedSubject && (
@@ -1449,7 +1452,7 @@ export function Flashcards({ user }: { user: User }) {
                     No Flashcard Decks Yet
                   </h3>
                   <p className="text-xs sm:text-sm text-[#66665E] dark:text-[#A3A399] mt-1 max-w-md mx-auto">
-                    Upload your first PDF or screenshot note to synthesize interactive flashcards organized by {isGradeA ? 'RBI Grade A' : 'RBI Grade B'} subject.
+                    Upload your first PDF or screenshot note to synthesize interactive flashcards organized by {trackLabel} subject.
                   </p>
                 </div>
                 <button

@@ -38,6 +38,7 @@ export function Dashboard({ user }: { user: User }) {
   const navigate = useNavigate();
   const { subjects, setActiveSubject, targetExamDate, userProfile, examTrack } = useSubject();
   const isGradeA = examTrack === 'grade-a';
+  const isSebi = examTrack === 'sebi-grade-a';
   const [allTests, setAllTests] = useState<TestAttempt[]>([]);
   const [loading, setLoading] = useState(true);
   const [reattemptingId, setReattemptingId] = useState<string | null>(null);
@@ -217,15 +218,19 @@ export function Dashboard({ user }: { user: User }) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
         <div className="min-w-0">
           <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#66665E] dark:text-[#A3A399] mb-1.5 sm:mb-2">
-            RESERVE BANK OF INDIA · {isGradeA ? `GRADE A (GENERAL) ${targetYear}` : `OFFICER CADRE ${targetYear}`} · {daysRemaining} DAYS TO EXAM
+            {isSebi
+              ? `SECURITIES & EXCHANGE BOARD OF INDIA · GRADE A (GENERAL) ${targetYear} · ${daysRemaining} DAYS TO EXAM`
+              : `RESERVE BANK OF INDIA · ${isGradeA ? `GRADE A (GENERAL) ${targetYear}` : `OFFICER CADRE ${targetYear}`} · ${daysRemaining} DAYS TO EXAM`}
           </p>
           <h1 className="text-[28px] sm:text-5xl font-heading font-black text-[#141413] dark:text-[#FAF8EC] tracking-tight leading-[1.08]">
             Welcome back, <span className="font-editorial-italic text-[#0D47FF] dark:text-[#ECD5FF] font-normal">{displayName.split(' ')[0]}.</span>
           </h1>
           <p className="text-[#55554F] dark:text-[#A3A399] text-[13px] sm:text-base font-normal mt-1.5 sm:mt-2 max-w-2xl leading-relaxed">
-            {isGradeA
-              ? 'Centralized preparation telemetry across Paper 1 (Objective CBT) and Paper 2 (Descriptive English Writing).'
-              : 'Centralized preparation telemetry across all Phase 1 and Phase 2 curriculum verticals.'}
+            {isSebi
+              ? 'Isolated preparation telemetry across Phase I Screening (200M) and Phase II Mains (Descriptive English 100M + 6 Specialist Subjects including separate Finance & Management).'
+              : isGradeA
+                ? 'Centralized preparation telemetry across Paper 1 (Objective CBT) and Paper 2 (Descriptive English Writing).'
+                : 'Centralized preparation telemetry across all Phase 1 and Phase 2 curriculum verticals.'}
           </p>
         </div>
 
@@ -294,17 +299,23 @@ export function Dashboard({ user }: { user: User }) {
             <Compass className="w-5 h-5 text-[#141413] shrink-0 transition-transform duration-300 group-hover:rotate-45" />
             <div>
               <span className="font-heading font-extrabold text-sm sm:text-base">
-                {isGradeA ? 'Grade A Dual-Paper Blueprint Active' : 'Dual-Track Official Blueprint Active'}
+                {isSebi
+                  ? 'SEBI Grade A Dual-Phase Blueprint Active'
+                  : isGradeA
+                    ? 'Grade A Dual-Paper Blueprint Active'
+                    : 'Dual-Track Official Blueprint Active'}
               </span>
               <span className="hidden md:inline text-xs font-medium text-[#141413]/75 ml-2.5">
-                {isGradeA
-                  ? 'Paper 1 Objective CBT (170M · -0.33) + Paper 2 English Writing (30M) + Stage 2 Interaction (40M)'
-                  : 'Static PYQ rigor paired with live RBI policy & circular synthesis for GA, ESI, Finance & Management'}
+                {isSebi
+                  ? 'Phase I (200M · 100m) + Phase II (100M Writing + 100M Specialist Objective · 85% Merit) + Interview (15%)'
+                  : isGradeA
+                    ? 'Paper 1 Objective CBT (170M · -0.33) + Paper 2 English Writing (30M) + Stage 2 Interaction (40M)'
+                    : 'Static PYQ rigor paired with live RBI policy & circular synthesis for GA, ESI, Finance & Management'}
               </span>
             </div>
           </div>
           <span className="text-xs font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0">
-            {isGradeA ? 'Inspect Grade A Syllabus' : 'Inspect 2026 Syllabus'} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+            {isSebi ? 'Inspect SEBI Syllabus' : isGradeA ? 'Inspect Grade A Syllabus' : 'Inspect 2026 Syllabus'} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
       </motion.div>
@@ -319,17 +330,23 @@ export function Dashboard({ user }: { user: User }) {
         <div className="bg-[#FFFFFF] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl px-4 sm:px-6 pt-4 pb-3">
           <RailwayTimeline
             milestones={
-              isGradeA
+              isSebi
                 ? [
-                    { label: 'Paper 1 CBT', caption: '170 Marks' },
-                    { label: 'Paper 2 Writing', caption: '30 Marks' },
-                    { label: 'Interaction', caption: '40 Marks' }
+                    { label: 'Phase I Prelims', caption: '200 Marks' },
+                    { label: 'Phase II Mains', caption: '200 Marks · 85%' },
+                    { label: 'Interview', caption: '15% Merit' }
                   ]
-                : [
-                    { label: 'Phase 1 Prelims', caption: '200 Marks' },
-                    { label: 'Phase 2 Mains', caption: '300 Marks' },
-                    { label: 'Board Interview', caption: '75 Marks' }
-                  ]
+                : isGradeA
+                  ? [
+                      { label: 'Paper 1 CBT', caption: '170 Marks' },
+                      { label: 'Paper 2 Writing', caption: '30 Marks' },
+                      { label: 'Interaction', caption: '40 Marks' }
+                    ]
+                  : [
+                      { label: 'Phase 1 Prelims', caption: '200 Marks' },
+                      { label: 'Phase 2 Mains', caption: '300 Marks' },
+                      { label: 'Board Interview', caption: '75 Marks' }
+                    ]
             }
             progressPct={railProgress}
           />
@@ -406,17 +423,31 @@ export function Dashboard({ user }: { user: User }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-heading font-black text-[#141413] dark:text-[#FAF8EC]">
-                {isGradeA ? 'Paper 1 Sections · Objective CBT' : 'Phase 1 Subjects · Preliminary Examination'}
+                {isSebi
+                  ? 'Phase I Paper 1 · Objective Screening'
+                  : isGradeA
+                    ? 'Paper 1 Sections · Objective CBT'
+                    : 'Phase 1 Subjects · Preliminary Examination'}
               </h2>
               <span className="text-xs font-mono text-[#66665E] dark:text-[#A3A399] uppercase">
-                {isGradeA ? '4 Sections · 170 Marks · 135 Min · -0.33 Penalty' : '4 Verticals · 200 Marks · 120 Min'}
+                {isSebi
+                  ? '4 Sections · 80 Qs · 100 Marks · 60 Min · -0.25 Penalty'
+                  : isGradeA
+                    ? '4 Sections · 170 Marks · 135 Min · -0.33 Penalty'
+                    : '4 Verticals · 200 Marks · 120 Min'}
               </span>
             </div>
             <Link
-              to={isGradeA ? '/new?fullMock=gradeAPaper1' : '/new?fullMock=phase1'}
+              to={isSebi ? '/new?fullMock=sebiPhase1' : isGradeA ? '/new?fullMock=gradeAPaper1' : '/new?fullMock=phase1'}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#0D47FF] hover:bg-[#0936CC] text-white border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] dark:shadow-[3px_3px_0px_#ECD5FF] transition-all whitespace-nowrap shrink-0"
             >
-              <span>{isGradeA ? 'Full Paper 1 Mock (170 Qs)' : 'Full Phase 1 Mock (200 Qs)'}</span>
+              <span>
+                {isSebi
+                  ? 'Full Phase I Mock (130 Qs)'
+                  : isGradeA
+                    ? 'Full Paper 1 Mock (170 Qs)'
+                    : 'Full Phase 1 Mock (200 Qs)'}
+              </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -434,22 +465,36 @@ export function Dashboard({ user }: { user: User }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-heading font-black text-[#141413] dark:text-[#FAF8EC]">
-                {isGradeA ? 'Paper 2 & Complete CBT · Descriptive Writing' : 'Phase 2 Subjects · Main Selection & Writing'}
+                {isSebi
+                  ? 'Phase II & Paper 2 · Specialist & Descriptive'
+                  : isGradeA
+                    ? 'Paper 2 & Complete CBT · Descriptive Writing'
+                    : 'Phase 2 Subjects · Main Selection & Writing'}
               </h2>
               <span className="text-xs font-mono text-[#66665E] dark:text-[#A3A399] uppercase">
-                {isGradeA ? 'Paper 2: 30 Marks · 45 Min · Complete CBT: 200 Marks' : '3 Papers · 300 Total Marks · 330 Min'}
+                {isSebi
+                  ? '6 Specialist Subjects + Descriptive English · 200 Marks · 100 Min'
+                  : isGradeA
+                    ? 'Paper 2: 30 Marks · 45 Min · Complete CBT: 200 Marks'
+                    : '4 Papers · 300 Total Marks · 330 Min'}
               </span>
             </div>
             <Link
-              to={isGradeA ? '/new?fullMock=gradeAPaper2' : '/new?fullMock=phase2'}
+              to={isSebi ? '/new?fullMock=sebiPhase2' : isGradeA ? '/new?fullMock=gradeAPaper2' : '/new?fullMock=phase2'}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#ECD5FF] hover:bg-[#FFD426] text-[#141413] border-[1.5px] border-[#141413] shadow-[3px_3px_0px_#141413] transition-all whitespace-nowrap shrink-0"
             >
-              <span>{isGradeA ? 'Full Paper 2 Mock (30 Marks)' : 'Full Phase 2 Mock (300 Marks)'}</span>
+              <span>
+                {isSebi
+                  ? 'Full Phase II Mock (200 Marks)'
+                  : isGradeA
+                    ? 'Full Paper 2 Mock (30 Marks)'
+                    : 'Full Phase 2 Mock (300 Marks)'}
+              </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
+          <MotionStaggerGrid className={`grid grid-cols-1 gap-3.5 sm:gap-6 ${isSebi ? 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
             {phase2Subjects.map(sub => (
               <MotionStaggerItem key={sub.id} className="h-full">
                 <SubjectCard subject={sub} tests={tests} />
@@ -554,9 +599,11 @@ export function Dashboard({ user }: { user: User }) {
                   Recent Exam Attempts
                 </h3>
                 <span className="text-xs text-[#66665E] dark:text-[#A3A399]">
-                  {isGradeA
-                    ? 'Chronological attempts across RBI Grade A Paper 1 & Paper 2'
-                    : 'Chronological attempts across all Phase 1 & Phase 2 subjects'}
+                  {isSebi
+                    ? 'Chronological attempts across SEBI Grade A Phase I & Phase II'
+                    : isGradeA
+                      ? 'Chronological attempts across RBI Grade A Paper 1 & Paper 2'
+                      : 'Chronological attempts across all Phase 1 & Phase 2 subjects'}
                 </span>
               </div>
             </div>
