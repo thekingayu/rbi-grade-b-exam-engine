@@ -140,7 +140,7 @@ export function MistakeNotebook({ user: _user }: { user: User }) {
             className="flex-1 sm:flex-initial min-h-[38px] text-xs font-bold px-3 py-2 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] text-[#141413] dark:text-[#FAF8EC] focus:outline-none focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] cursor-pointer"
           >
             <option value="all">All Subjects ({mistakes.length})</option>
-            {subjects.slice(0, 7).map(s => (
+            {subjects.filter(s => s.slug !== 'uncategorized').map(s => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>

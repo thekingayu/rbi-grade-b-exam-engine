@@ -358,7 +358,7 @@ export function TestHistory({ user }: { user: User }) {
       <div className="bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl sm:rounded-3xl overflow-hidden">
         <div className="divide-y divide-[#E5E1CE] dark:divide-[#2E2E2A]">
           {filteredTests.length === 0 ? (
-            <div className="p-12 text-center">
+            <div className="p-8 sm:p-12 text-center">
               <FileText className="w-10 h-10 text-[#66665E] dark:text-[#A3A399] mx-auto mb-2" />
               <p className="font-heading font-bold text-lg text-[#141413] dark:text-[#FAF8EC]">No exams found</p>
               <p className="text-xs text-[#66665E] dark:text-[#A3A399] mt-1">Adjust search parameters or launch a new exam.</p>

@@ -1443,7 +1443,7 @@ export function Flashcards({ user }: { user: User }) {
             </div>
 
             {groupedDecks.length === 0 ? (
-              <div className="rounded-3xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-dashed border-[#141413]/30 dark:border-[#FAF8EC]/25 p-12 text-center space-y-4">
+              <div className="rounded-3xl bg-[#FFFFFF] dark:bg-[#1C1C1A] border-[1.5px] border-dashed border-[#141413]/30 dark:border-[#FAF8EC]/25 p-6 sm:p-12 text-center space-y-4">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-[#ECD5FF] dark:bg-[#242421] flex items-center justify-center text-[#141413] dark:text-[#ECD5FF]">
                   <Layers className="w-7 h-7" />
                 </div>
