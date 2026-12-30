@@ -299,6 +299,11 @@ export function NewTest({ user }: { user: User }) {
       setUploadError("Please upload at least one study note document or select 'Pick topics only'.");
       return;
     }
+    if (sourceMode === 'existing_notes' && selectedNoteIds.length === 0) {
+      setUploadError("Please select at least one saved note from your repository to frame questions from.");
+      return;
+    }
+    setUploadError(null);
 
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
@@ -311,86 +316,120 @@ export function NewTest({ user }: { user: User }) {
       if (sourceMode === 'upload') {
         for (const file of files) {
           const shortName = getShortFileName(file.name, 18);
-          setLoadingMessage(`Preparing ${shortName}...`);
-          
-          const uploadId = Date.now().toString() + Math.random().toString(36).substring(7);
-          const chunkSize = 10 * 1024 * 1024;
-          const totalChunks = Math.ceil(file.size / chunkSize);
+          setLoadingMessage(`Reading ${shortName}...`);
 
-          for (let i = 0; i < totalChunks; i++) {
+          let extracted = '';
+          const lowerName = file.name.toLowerCase();
+          if (
+            file.type.startsWith('text/') ||
+            lowerName.endsWith('.txt') ||
+            lowerName.endsWith('.md') ||
+            lowerName.endsWith('.csv')
+          ) {
+            extracted = await file.text();
+          } else {
+            setLoadingMessage(`Preparing ${shortName}...`);
+            const uploadId = Date.now().toString() + Math.random().toString(36).substring(7);
+            const chunkSize = 10 * 1024 * 1024;
+            const totalChunks = Math.ceil(file.size / chunkSize);
+
+            for (let i = 0; i < totalChunks; i++) {
+              if (abortController.signal.aborted) return;
+              setLoadingMessage(`Uploading ${shortName} (${i + 1}/${totalChunks})...`);
+              const start = i * chunkSize;
+              const end = Math.min(start + chunkSize, file.size);
+              const chunk = file.slice(start, end);
+
+              const formData = new FormData();
+              formData.append('uploadId', uploadId);
+              formData.append('fileName', file.name);
+              formData.append('chunkIndex', i.toString());
+              formData.append('totalChunks', totalChunks.toString());
+              formData.append('chunk', chunk);
+
+              const chunkRes = await fetch('/api/upload-chunk', {
+                method: 'POST',
+                body: formData,
+                signal: abortController.signal
+              });
+
+              if (!chunkRes.ok) {
+                const errData = await chunkRes.json().catch(() => ({}));
+                throw new Error(errData.error || `Failed to upload chunk ${i + 1}`);
+              }
+            }
+
             if (abortController.signal.aborted) return;
-            setLoadingMessage(`Uploading ${shortName} (${i + 1}/${totalChunks})...`);
-            const start = i * chunkSize;
-            const end = Math.min(start + chunkSize, file.size);
-            const chunk = file.slice(start, end);
+            setLoadingMessage(`Extracting text & annotations from ${shortName}...`);
 
-            const formData = new FormData();
-            formData.append('uploadId', uploadId);
-            formData.append('fileName', file.name);
-            formData.append('chunkIndex', i.toString());
-            formData.append('totalChunks', totalChunks.toString());
-            formData.append('chunk', chunk);
-
-            const chunkRes = await fetch('/api/upload-chunk', {
+            const res = await fetch('/api/extract-text', {
               method: 'POST',
-              body: formData,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ uploadId, mimeType: file.type || 'application/pdf' }),
               signal: abortController.signal
             });
 
-            if (!chunkRes.ok) {
-              const errData = await chunkRes.json().catch(() => ({}));
-              throw new Error(errData.error || `Failed to upload chunk ${i + 1}`);
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.error || "Failed to extract text");
             }
-          }
 
-          if (abortController.signal.aborted) return;
-          setLoadingMessage(`Extracting text from ${shortName}...`);
+            const reader = res.body!.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let streamError: string | null = null;
 
-          const res = await fetch('/api/extract-text', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uploadId, mimeType: file.type || 'application/pdf' }),
-            signal: abortController.signal
-          });
-
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(errData.error || "Failed to extract text");
-          }
-
-          const reader = res.body!.getReader();
-          const decoder = new TextDecoder();
-          let extracted = '';
-          let buffer = '';
-
-          while (true) {
-            if (abortController.signal.aborted) return;
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-            for (const line of lines) {
-              if (!line.trim()) continue;
-              try {
-                const data = JSON.parse(line);
+            while (true) {
+              if (abortController.signal.aborted) return;
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+              for (const line of lines) {
+                if (!line.trim()) continue;
+                let data: any = null;
+                try {
+                  data = JSON.parse(line);
+                } catch {
+                  continue;
+                }
                 if (data.status) setLoadingMessage(data.status);
                 if (data.textChunk) extracted += data.textChunk;
-                if (data.error) throw new Error(data.error);
-              } catch (e) {}
+                if (data.error) streamError = String(data.error);
+              }
+            }
+            if (buffer.trim()) {
+              try {
+                const data = JSON.parse(buffer);
+                if (data.textChunk) extracted += data.textChunk;
+                if (data.error) streamError = String(data.error);
+              } catch {}
+            }
+            if (streamError) {
+              throw new Error(streamError);
             }
           }
-          if (buffer.trim()) {
-            try {
-              const data = JSON.parse(buffer);
-              if (data.textChunk) extracted += data.textChunk;
-            } catch (e) {}
+
+          if (!extracted.trim()) {
+            throw new Error(`No readable text or annotations could be extracted from "${file.name}". Please upload a clearer PDF, image, or text file.`);
           }
-          combinedText += extracted + '\n\n';
+
+          combinedText += `=== SOURCE FILE: ${file.name} ===\n${extracted.trim()}\n\n`;
+        }
+
+        if (combinedText.trim().length < 40) {
+          throw new Error("Uploaded notes contain too little readable text to build an accurate exam. Please upload fuller or clearer notes.");
         }
       } else if (sourceMode === 'existing_notes') {
         const picked = notes.filter(n => selectedNoteIds.includes(n.id));
-        combinedText = picked.map(n => n.extractedText).join('\n\n');
+        const validPicked = picked.filter(
+          n => n.extractedText && n.extractedText.trim().length >= 40 && !/^Uploaded note for /i.test(n.extractedText.trim())
+        );
+        if (validPicked.length === 0) {
+          throw new Error("The selected saved note(s) contain empty or placeholder text. Please delete and re-upload them so we can frame accurate questions strictly from your notes.");
+        }
+        combinedText = validPicked.map(n => `=== SOURCE NOTE: ${n.fileName} ===\n${n.extractedText.trim()}`).join('\n\n');
       } else if (sourceMode === 'mistakes') {
         const mistakeTexts = currentSubjectMistakes.map((m, idx) => `Mistake Question ${idx + 1}: ${m.text}\nExplanation: ${m.explanation || ''}`).join('\n\n');
         combinedText = `Curriculum based on past student mistakes in ${selectedSubject.name}:\n\n${mistakeTexts}`;
@@ -402,7 +441,11 @@ export function NewTest({ user }: { user: User }) {
       if (abortController.signal.aborted) return;
       const finalExtractedText = combinedText.trim() || `${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} Subject Examination for ${selectedSubject.name}.`;
 
-      setLoadingMessage("Generating custom exam questions...");
+      setLoadingMessage(
+        sourceMode === 'upload' || sourceMode === 'existing_notes'
+          ? "Framing questions strictly from your uploaded notes..."
+          : "Generating custom exam questions..."
+      );
 
       // Save subject config to localStorage
       localStorage.setItem(`rbi_cfg_${selectedSubject.slug}`, JSON.stringify(config));
@@ -414,6 +457,7 @@ export function NewTest({ user }: { user: User }) {
           extractedText: finalExtractedText,
           config: {
             ...config,
+            sourceMode,
             examTrack,
             subject: selectedSubject.name,
             subjectSlug: selectedSubject.slug,
@@ -510,7 +554,7 @@ export function NewTest({ user }: { user: User }) {
       blueprint.key === 'phase1'
         ? 'Preparing 4 Preliminary sections totaling 200 questions & 200 marks'
         : blueprint.key === 'phase2'
-          ? 'Preparing all 3 Mains papers (ESI, English Writing, FM) totaling 300 marks'
+          ? 'Preparing all 4 Mains sections (ESI, English Writing, Finance, Management) totaling 300 marks'
           : blueprint.key === 'gradeAPaper1'
             ? 'Preparing 4 Objective CBT sections totaling 170 questions & 170 marks (-0.33)'
             : blueprint.key === 'gradeAPaper2'
@@ -1584,8 +1628,25 @@ export function NewTest({ user }: { user: User }) {
             </div>
           </div>
 
-          {/* Dual-Track Blueprint Callout for GA, ESI, and FM */}
-          {['general-awareness', 'grade-a-ga', 'esi', 'fm'].includes(selectedSubject.slug) && (
+          {/* Strict Note-Grounding Callout when uploading/selecting notes */}
+          {(sourceMode === 'upload' || sourceMode === 'existing_notes') && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border-[1.5px] border-emerald-700/40 dark:border-emerald-400/40 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-heading font-extrabold text-sm sm:text-base text-emerald-950 dark:text-emerald-200">
+                  100% Note-Grounded Mode Active
+                </h4>
+                <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-bold">
+                  Strict Source Fidelity
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-emerald-900/90 dark:text-emerald-100/80 leading-relaxed">
+                Every question, distractor, and explanation will be generated <strong>strictly from your uploaded notes and handwritten/margin annotations</strong>—with zero out-of-context external syllabus drift.
+              </p>
+            </div>
+          )}
+
+          {/* Dual-Track Blueprint Callout for GA, ESI, Finance & Management (Topic Drill only) */}
+          {sourceMode !== 'upload' && sourceMode !== 'existing_notes' && ['general-awareness', 'grade-a-ga', 'esi', 'finance', 'management', 'fm'].includes(selectedSubject.slug) && (
             <div className="p-4 sm:p-5 rounded-2xl bg-[#ECD5FF]/35 dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#ECD5FF]/50 shadow-[4px_4px_0px_#141413] dark:shadow-[4px_4px_0px_#ECD5FF]/20 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -1643,7 +1704,7 @@ export function NewTest({ user }: { user: User }) {
                   {/* Primary / Core Section Number Input */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                     <div className="min-w-0 space-y-0.5">
-                      {['general-awareness', 'esi', 'fm'].includes(selectedSubject.slug) && (
+                      {sourceMode !== 'upload' && sourceMode !== 'existing_notes' && ['general-awareness', 'esi', 'finance', 'management', 'fm'].includes(selectedSubject.slug) && (
                         <span className="inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-[#FFD426]/30 text-[#141413] dark:text-[#FFD426] border border-[#141413]/30 dark:border-[#FFD426]/40">
                           Track 1 · Static PYQ Archetype
                         </span>
@@ -1687,7 +1748,7 @@ export function NewTest({ user }: { user: User }) {
                   {/* Secondary / Advanced Section Number Input */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-[#E5E1CE] dark:border-[#2E2E2A]">
                     <div className="min-w-0 space-y-0.5">
-                      {['general-awareness', 'esi', 'fm'].includes(selectedSubject.slug) && (
+                      {sourceMode !== 'upload' && sourceMode !== 'existing_notes' && ['general-awareness', 'esi', 'finance', 'management', 'fm'].includes(selectedSubject.slug) && (
                         <span className="inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-[#ECD5FF]/60 dark:bg-[#ECD5FF]/15 text-[#141413] dark:text-[#ECD5FF] border border-[#141413]/25 dark:border-[#ECD5FF]/30">
                           Track 2 · Dynamic Recent Events (2024–2026)
                         </span>
@@ -1747,7 +1808,7 @@ export function NewTest({ user }: { user: User }) {
                   {/* Static Descriptive Number Input */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                     <div className="min-w-0 space-y-0.5">
-                      {['general-awareness', 'esi', 'fm'].includes(selectedSubject.slug) && (
+                      {sourceMode !== 'upload' && sourceMode !== 'existing_notes' && ['general-awareness', 'esi', 'finance', 'management', 'fm'].includes(selectedSubject.slug) && (
                         <span className="inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-[#FFD426]/30 text-[#141413] dark:text-[#FFD426] border border-[#141413]/30 dark:border-[#FFD426]/40">
                           Track 1 · Static Theory (10 Marks / 400w)
                         </span>
@@ -1791,7 +1852,7 @@ export function NewTest({ user }: { user: User }) {
                   {/* Dynamic Descriptive Number Input */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-[#E5E1CE] dark:border-[#2E2E2A]">
                     <div className="min-w-0 space-y-0.5">
-                      {['general-awareness', 'esi', 'fm'].includes(selectedSubject.slug) && (
+                      {sourceMode !== 'upload' && sourceMode !== 'existing_notes' && ['general-awareness', 'esi', 'finance', 'management', 'fm'].includes(selectedSubject.slug) && (
                         <span className="inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-[#ECD5FF]/60 dark:bg-[#ECD5FF]/15 text-[#141413] dark:text-[#ECD5FF] border border-[#141413]/25 dark:border-[#ECD5FF]/30">
                           Track 2 · Dynamic Dilemma (15 Marks / 600w)
                         </span>

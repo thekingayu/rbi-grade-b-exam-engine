@@ -244,14 +244,14 @@ export const INITIAL_SUBJECTS: Subject[] = [
     description: 'Phase 2 descriptive paper evaluating clarity, structural coherence, and editorial precision in written expression.'
   },
   {
-    id: 'sub_fm',
-    slug: 'fm',
-    name: 'Finance & Management',
+    id: 'sub_finance',
+    slug: 'finance',
+    name: 'Finance',
     phase: 'Phase 2',
     accentColor: '#10B981', // Emerald
-    icon: 'DollarSign',
-    totalMarks: 100,
-    durationMinutes: 120,
+    icon: 'Landmark',
+    totalMarks: 50,
+    durationMinutes: 60,
     negativeMarking: 0.25,
     questionTypeMix: {
       mcq: true,
@@ -261,21 +261,21 @@ export const INITIAL_SUBJECTS: Subject[] = [
     },
     questionCategories: {
       primaryMcqLabel: 'Static Finance, Basel III & Numericals (PYQ Archetypes)',
-      primaryMcqSubtext: 'Bond yields, WACC, DuPont ratios, capital markets & Basel III formulas based on RBI Grade B PYQs',
-      secondaryMcqLabel: 'Dynamic Financial Updates & Recent Circulars (2024–2026)',
-      secondaryMcqSubtext: 'Recent 2024-2026 RBI Master Directions, FinTech, CBDC, dynamic risk weights & market reforms',
-      primaryDescLabel: 'Static Financial & Leadership Framework Essays',
-      primaryDescSubtext: '10-Mark / 400-word banking supervision, Basel & classical management models',
-      secondaryDescLabel: 'Dynamic Governance & Contemporary Case Dilemmas',
-      secondaryDescSubtext: '15-Mark / 600-word contemporary corporate governance & institutional dilemmas',
-      fullMock: { mcqStatic: 14, mcqDynamic: 14, descStatic: 2, descDynamic: 2, pyqCount: 2, durationMinutes: 120 },
-      sectional: { mcqStatic: 7, mcqDynamic: 6, descStatic: 1, descDynamic: 1, pyqCount: 2, durationMinutes: 45 },
-      topicDrill: { mcqStatic: 10, mcqDynamic: 0, descStatic: 1, descDynamic: 0, pyqCount: 0, durationMinutes: 25 }
+      primaryMcqSubtext: 'Bond yields, WACC, DuPont ratios, derivatives, capital markets & Basel III norms',
+      secondaryMcqLabel: 'Dynamic Financial Updates & Circulars (2024–2026)',
+      secondaryMcqSubtext: 'Latest RBI Master Directions, FinTech, CBDC, dynamic risk weights & market reforms',
+      primaryDescLabel: 'Static Financial Regulation & Banking Theory Essays',
+      primaryDescSubtext: '10-Mark / 400-word financial markets, Basel III & banking supervision prompts',
+      secondaryDescLabel: 'Dynamic Financial Policy & Market Case Dilemmas',
+      secondaryDescSubtext: '15-Mark / 600-word contemporary monetary, NBFC, risk & regulatory dilemmas',
+      fullMock: { mcqStatic: 8, mcqDynamic: 7, descStatic: 1, descDynamic: 1, pyqCount: 2, durationMinutes: 60 },
+      sectional: { mcqStatic: 6, mcqDynamic: 4, descStatic: 1, descDynamic: 0, pyqCount: 1, durationMinutes: 35 },
+      topicDrill: { mcqStatic: 10, mcqDynamic: 0, descStatic: 1, descDynamic: 0, pyqCount: 0, durationMinutes: 20 }
     },
-    categories: ['Financial System', 'Financial Markets', 'Risk Management', 'General Management', 'Leadership', 'Ethics'],
+    categories: ['Financial System', 'Financial Markets', 'Risk Management', 'Derivatives', 'Public Finance', 'Corporate Finance'],
     syllabusTopics: [
       'Financial System & Intermediaries (Structure, regulators & instruments)',
-      'Functions of RBI & Specialized Institutions (NABARD, SIDBI, EXIM, NHB)',
+      'Functions of RBI & Specialized Institutions (NABARD, SIDBI, EXIM, NHB, NaBFID)',
       'Financial Markets (Money, capital, forex, bond and equity markets)',
       'Risk Management & Basel Norms (Credit, market, operational risk & NPAs)',
       'Derivatives (Forwards, futures, options, swaps & hedging)',
@@ -284,16 +284,50 @@ export const INITIAL_SUBJECTS: Subject[] = [
       'Public Finance, Union Budget & Fiscal Policy (FRBM Act, GST, taxes)',
       'Inflation (CPI, WPI trends, causes & monetary control measures)',
       'Corporate Governance in Banking & Financial Sector',
-      'PPP & Portfolio Investments',
+      'PPP & Portfolio Investments'
+    ],
+    description: 'Dedicated Finance subject (50 Marks: Objective + Descriptive) covering financial markets, Basel III, numericals, and RBI regulations.'
+  },
+  {
+    id: 'sub_management',
+    slug: 'management',
+    name: 'Management',
+    phase: 'Phase 2',
+    accentColor: '#F43F5E', // Rose
+    icon: 'Briefcase',
+    totalMarks: 50,
+    durationMinutes: 60,
+    negativeMarking: 0.25,
+    questionTypeMix: {
+      mcq: true,
+      descriptive: true,
+      defaultMcqCount: 15,
+      defaultDescCount: 2,
+    },
+    questionCategories: {
+      primaryMcqLabel: 'Static Management, OB & Leadership Theories (PYQ Archetypes)',
+      primaryMcqSubtext: 'Maslow, Herzberg, Vroom, Blake-Mouton, HRD, communication & OB frameworks',
+      secondaryMcqLabel: 'Dynamic Corporate Governance & Ethics Cases (2024–2026)',
+      secondaryMcqSubtext: 'Boardroom governance dilemmas, whistleblower ethics, ESG & organizational change cases',
+      primaryDescLabel: 'Static Management & Leadership Framework Essays',
+      primaryDescSubtext: '10-Mark / 400-word classical motivation, leadership, HRD & OB theory prompts',
+      secondaryDescLabel: 'Dynamic Governance & Leadership Case Dilemmas',
+      secondaryDescSubtext: '15-Mark / 600-word institutional ethics, change management & boardroom dilemmas',
+      fullMock: { mcqStatic: 8, mcqDynamic: 7, descStatic: 1, descDynamic: 1, pyqCount: 2, durationMinutes: 60 },
+      sectional: { mcqStatic: 6, mcqDynamic: 4, descStatic: 1, descDynamic: 0, pyqCount: 1, durationMinutes: 35 },
+      topicDrill: { mcqStatic: 10, mcqDynamic: 0, descStatic: 1, descDynamic: 0, pyqCount: 0, durationMinutes: 20 }
+    },
+    categories: ['General Management', 'Leadership', 'Motivation', 'HRD', 'Communication', 'Organisational Behaviour', 'Ethics & Governance'],
+    syllabusTopics: [
       'Management Basics & Process (Planning, organising, staffing, directing, controlling)',
-      'Leadership Styles & Theories (Transformational, situational, Blake-Mouton)',
+      'Leadership Styles & Theories (Transformational, situational, Fiedler, Blake-Mouton)',
       'Human Resource Development (HRD, performance appraisal, training)',
-      'Motivation & Morale (Maslow, Herzberg, McGregor, Vroom theories)',
+      'Motivation & Morale (Maslow, Herzberg, McGregor, Vroom, Alderfer, McClelland)',
       'Communication (Processes, barriers & role of IT in communication)',
       'Organisational Behaviour (Team dynamics, conflict & decision making)',
       'Corporate Governance & Business Ethics'
     ],
-    description: '50 Marks MCQ + 50 Marks Descriptive covering financial architecture, central banking regulation, and leadership theory.'
+    description: 'Dedicated Management subject (50 Marks: Objective + Descriptive) covering leadership, motivation, OB, HRD, communication, and ethics.'
   },
 
   // Legacy/Fallback Subject

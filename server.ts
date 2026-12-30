@@ -215,12 +215,23 @@ DIFFICULTY CALIBRATION — OFFICIAL ${examLabel} STANDARD:
   * MCQs: Test multi-statement theoretical & empirical synthesis—e.g. combining Solow-Swan steady-state dynamics, Gini/Lorenz/MPI methodology traps, National Income accounting identity edge cases, BoP Capital vs Current Account sub-components, and intricate scheme exclusions/funding splits (Centre:State ratio, beneficiary caps, sunset clauses) in Union Budget & Economic Survey 2024–2026.
   * Authentic Format Variety: Mix Direct Quantitative/Analytical MCQs (~40%), Code-Combination "Only I and II" / "Only II and III" MCQs (~25%), Economic Vignette / Caselet [X]–[Y] MCQs (~20%), Match-the-Following / Exception MCQs (~10%), and AT MOST 1 Pair-Counting ("Only one / Only two...") MCQ per batch.
   * Descriptive: Craft policy trade-off dilemmas (e.g., fiscal consolidation vs public capex multiplier under sticky food inflation and sovereign debt dynamics) demanding quantitative anchors and counter-arguments.`;
+  } else if (subjectSlug === 'finance') {
+    subjectExtremeSpecs = `
+- EXTREME FINANCE MANDATE (CFA LEVEL II + RBI GRADE B PHASE 2 FINANCE CALIBRE):
+  * Chained Financial Numericals: Require 2–4 chained formulas per numerical MCQ (e.g. DuPont 5-factor ROE decomposition, WACC with tax-shield & market-value debt weights, Bond price sensitivity using Modified Duration + Convexity, YTM approximation, Levered vs Unlevered Beta using Hamada equation, DSCR with tax-adjusted preference dividends, Basel III CET-1 + CCB + Countercyclical + D-SIB capital surcharge exact rupee calculations, forward/swap hedging payoffs).
+  * Financial Markets & Regulation: Mix numericals (~40%), Code-Combination Statements ("Only I and III", ~25%), Regulatory Vignette Caselets (~20%), Match-the-Instrument/Committee (~10%), and keep Pair-Counting ("Only one / Only two...") below 10%. ZERO Management/OB/Motivation questions.
+  * Descriptive: Construct banking risk, liquidity, capital adequacy, or monetary/market-structure policy crises demanding Basel III/RBI supervisory mechanics and quantitative balance-sheet analysis.`;
+  } else if (subjectSlug === 'management') {
+    subjectExtremeSpecs = `
+- EXTREME MANAGEMENT MANDATE (RBI GRADE B PHASE 2 MANAGEMENT & IIM OB/HR CALIBRE):
+  * Conceptual & Applied Depth: Test nuanced distinctions across Motivation (Maslow, Herzberg, Alderfer ERG, McGregor, Vroom Expectancy, Adams Equity, McClelland), Leadership (Trait, Behavioral, Fiedler Contingency, Hersey-Blanchard Situational, Blake-Mouton Grid, Path-Goal, Transformational vs Transactional), OB (Perception biases, Conflict resolution, Johari Window, Team stages, Decision-making heuristics), HRD, Communication barriers, and Corporate Governance Committees (Birla, Naresh Chandra, Narayana Murthy, Uday Kotak) + Business Ethics.
+  * Authentic Format Variety: Mix Realistic Boardroom/Workplace Caselets (~35%), Code-Combination Statements ("Only I and III", ~25%), Match-the-Theorist/Model (~15%), Exception/Negation MCQs (~15%), and keep Pair-Counting ("Only one / Only two...") below 10%. ZERO Finance numericals (no WACC, YTM, Basel III, Duration).
+  * Descriptive: Construct institutional leadership, organizational change, ethical whistleblower, or boardroom governance dilemmas demanding named theorists, structured frameworks, and practical execution roadmaps.`;
   } else if (subjectSlug === 'fm') {
     subjectExtremeSpecs = `
-- EXTREME FINANCE & MANAGEMENT MANDATE (CFA LEVEL II + RBI GRADE B PHASE 2 CALIBRE):
-  * Chained Financial Numericals: Require 2–4 chained formulas per numerical MCQ (e.g. DuPont 5-factor ROE decomposition, WACC with tax-shield & market-value debt weights, Bond price sensitivity using Modified Duration + Convexity, YTM approximation, Levered vs Unlevered Beta using Hamada equation, DSCR with tax-adjusted preference dividends, Basel III CET-1 + CCB + Countercyclical + D-SIB capital surcharge exact rupee calculations).
-  * Governance & Organizational Behavior: Mix numericals (~35%), realistic Boardroom Caselets (~25%), Code-Combination Statements ("Only I and III", ~20%), Match-the-Theorist/Committee (~10%), and keep Pair-Counting ("Only one / Only two...") below 10%.
-  * Descriptive: Construct boardroom regulatory/risk-governance crises requiring Basel/RBI supervisory mechanics and structural change-management execution.`;
+- EXTREME FINANCE & MANAGEMENT MANDATE (LEGACY COMBINED PAPER):
+  * Chained Financial Numericals: DuPont ROE, WACC, Modified Duration, YTM, Levered Beta, DSCR, Basel III CET-1/CCB/D-SIB surcharges.
+  * Governance & Organizational Behavior: Realistic Boardroom Caselets, Code-Combination Statements, and Match-the-Theorist/Committee.`;
   } else if (subjectSlug === 'english-writing') {
     subjectExtremeSpecs = `
 - EXTREME WRITING MANDATE (RBI GRADE A, RBI GRADE B & SEBI GRADE A CALIBRE):
@@ -730,23 +741,23 @@ Provide a 4-pillar marking rubric and structured model answer with headings.`;
     }
   ]
 }`;
-  } else if (subjectSlug === 'fm') {
+  } else if (subjectSlug === 'finance') {
     subjectSpecificRules = `
-SUBJECT-SPECIFIC MANDATE (FINANCE & MANAGEMENT - RBI GRADE B PHASE 2):
-50 Marks MCQ + 50 Marks Descriptive covering financial architecture, central banking regulation, corporate finance numericals, and management/leadership theory.
+SUBJECT-SPECIFIC MANDATE (FINANCE ONLY - RBI GRADE B PHASE 2 PAPER III PART A):
+Dedicated Finance examination (50 Marks: Objective + Descriptive). Do NOT include Management, Motivation, HRD, OB, or Leadership theory questions here.
 
 MANDATORY RULES FOR BOTH STATIC & DYNAMIC QUESTIONS:
 - FOR DYNAMIC QUESTIONS ("${secondaryMcqLabel}"):
   Generate EXACTLY ${mcq2Count} MCQs with "sourceTag": "Dynamic".
-  You MUST strictly anchor to RECENT DEVELOPMENTS in Indian financial markets, latest RBI regulatory frameworks (2024–2026 circulars, dynamic risk weights, digital lending guidelines, FinTech sandbox cohorts, Central Bank Digital Currency e-Rupee rollout), contemporary corporate governance dilemmas, and leadership change in public/private institutions.
+  Anchor strictly to RECENT DEVELOPMENTS in Indian financial markets, latest RBI regulatory frameworks (2024–2026 circulars, dynamic risk weights, digital lending guidelines, FinTech sandbox cohorts, CBDC e-Rupee rollout, NBFC/liquidity norms, bond/equity market reforms).
 - FOR STATIC QUESTIONS ("${primaryMcqLabel}"):
   Generate EXACTLY ${mcq1Count} MCQs with "sourceTag": "Static".
-  You MUST base these questions directly on the archetypes, depth, and traps found in authentic RBI Grade B FM Previous Year Questions (PYQs). Include rigorous multi-step numerical calculations (Yield to Maturity, Modified Duration, WACC, DuPont ROE decomposition, Debt Service Coverage Ratio, Levered Beta), Basel III capital adequacy ratios (CET-1, CCB, Countercyclical buffer, D-SIB), corporate governance committee recommendations (Kumar Mangalam Birla, Naresh Chandra, Narayana Murthy, Uday Kotak), and classical motivation/leadership models (Maslow, Herzberg, Vroom, Alderfer, Blake-Mouton). The difficulty level must match or EXCEED the hardest RBI Grade B PYQs.
-${pyqCount > 0 ? `- AUTHENTIC PYQ SECTION: Generate EXACTLY ${pyqCount} authentic Previous Year Questions (PYQs) asked in official RBI Grade B Phase 2 FM papers (2018–2025). Mark each with "isPyq": true and "pyqYear": "RBI Grade B 2024" (or 2023, 2022, etc.).` : ''}
+  Base these on authentic RBI Grade B Finance PYQ archetypes: multi-step numericals (YTM, Modified Duration, WACC, DuPont ROE, DSCR, Levered Beta, bond pricing), derivatives & hedging (forwards, futures, options, swaps), financial system & specialized institutions (RBI, NABARD, SIDBI, EXIM, NHB, NaBFID), Basel III capital adequacy (CET-1, CCB, Countercyclical buffer, D-SIB), public finance/fiscal policy (FRBM, GST, Union Budget), and inflation dynamics.
+${pyqCount > 0 ? `- AUTHENTIC PYQ SECTION: Generate EXACTLY ${pyqCount} authentic Finance PYQs from official RBI Grade B Phase 2 papers (2018–2025). Mark each with "isPyq": true and "pyqYear": "RBI Grade B [Year]".` : ''}
 
 DESCRIPTIVE QUESTIONS:
-- Category 1: "${primaryDescLabel}" -> Generate ${desc1Count} questions (10 Marks / 400 words). Financial regulation & supervision.
-- Category 2: "${secondaryDescLabel}" -> Generate ${desc2Count} questions (15 Marks / 600 words). Organizational leadership & governance case dilemma.`;
+- Category 1: "${primaryDescLabel}" -> Generate ${desc1Count} questions (10 Marks / 400 words). Financial markets, Basel III & banking regulation.
+- Category 2: "${secondaryDescLabel}" -> Generate ${desc2Count} questions (15 Marks / 600 words). Contemporary financial risk, NBFC, capital adequacy, or monetary policy case dilemma.`;
 
     jsonSchemaExample = `{
   "questions": [
@@ -771,6 +782,61 @@ DESCRIPTIVE QUESTIONS:
       "type": "Descriptive",
       "sourceTag": "Dynamic",
       "isPyq": false,
+      "topic": "${config.targetTopic || 'Banking Supervision & Risk Management'}",
+      "text": "Analyze how rising interest rates affect commercial banks' held-to-maturity (HTM) and available-for-sale (AFS) bond portfolios. Evaluate RBI's supervisory safeguards and asset-liability management tools for mitigating interest-rate risk.",
+      "maxMarks": 15,
+      "wordLimit": 600,
+      "markingScheme": {
+        "Interest-Rate Risk Mechanics (Duration & MTM)": 4.0,
+        "Impact on HTM vs AFS Portfolios": 4.0,
+        "RBI Supervisory & Regulatory Safeguards": 4.0,
+        "ALM & Hedging Strategy": 3.0
+      },
+      "modelAnswer": "### 1. Interest-Rate Risk & Bond Valuation Dynamics\\n\\nRising yields reduce bond prices proportionally to Modified Duration, creating mark-to-market pressures...\\n\\n### 2. Balance-Sheet Exposure (AFS vs HTM)\\n\\nAFS requires periodic revaluation impacting reserves/earnings, whereas HTM shields P&L until disposal..."
+    }
+  ]
+}`;
+  } else if (subjectSlug === 'management') {
+    subjectSpecificRules = `
+SUBJECT-SPECIFIC MANDATE (MANAGEMENT ONLY - RBI GRADE B PHASE 2 PAPER III PART B):
+Dedicated Management examination (50 Marks: Objective + Descriptive). Do NOT include Finance numericals (WACC, YTM, Duration, Basel III, Derivatives, or Monetary Policy formulas) here.
+
+MANDATORY RULES FOR BOTH STATIC & DYNAMIC QUESTIONS:
+- FOR DYNAMIC QUESTIONS ("${secondaryMcqLabel}"):
+  Generate EXACTLY ${mcq2Count} MCQs with "sourceTag": "Dynamic".
+  Anchor strictly to applied workplace scenarios, contemporary corporate governance dilemmas, board independence & committee recommendations (Kumar Mangalam Birla, Naresh Chandra, Narayana Murthy, Uday Kotak), whistleblower ethics, ESG accountability, hybrid/digital team communication, and public/private institutional change management.
+- FOR STATIC QUESTIONS ("${primaryMcqLabel}"):
+  Generate EXACTLY ${mcq1Count} MCQs with "sourceTag": "Static".
+  Base these on authentic RBI Grade B Management PYQ archetypes: functions of management (POSDC), leadership styles & theories (Trait, Behavioral, Fiedler, Hersey-Blanchard, Blake-Mouton, Path-Goal, Transformational/Transactional), motivation & morale (Maslow, Herzberg, McGregor, Vroom, Alderfer, McClelland, Adams Equity), HRD (appraisal methods, 360-degree feedback, training), communication processes & barriers, and organisational behaviour (conflict, team dynamics, personality, decision-making biases).
+${pyqCount > 0 ? `- AUTHENTIC PYQ SECTION: Generate EXACTLY ${pyqCount} authentic Management PYQs from official RBI Grade B Phase 2 papers (2018–2025). Mark each with "isPyq": true and "pyqYear": "RBI Grade B [Year]".` : ''}
+
+DESCRIPTIVE QUESTIONS:
+- Category 1: "${primaryDescLabel}" -> Generate ${desc1Count} questions (10 Marks / 400 words). Classical leadership, motivation, HRD, communication, or OB frameworks.
+- Category 2: "${secondaryDescLabel}" -> Generate ${desc2Count} questions (15 Marks / 600 words). Contemporary corporate governance, business ethics, or organizational change case dilemma.`;
+
+    jsonSchemaExample = `{
+  "questions": [
+    {
+      "type": "MCQ",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "${config.targetTopic || 'Motivation & Expectancy Theory'}",
+      "text": "A regional head at a large bank introduces a hefty year-end bonus for branch managers who achieve 120% deposit growth. However, employees believe that regional macroeconomic limits make the 120% target nearly impossible regardless of extra effort. Under Victor Vroom's Expectancy Theory, which specific component has broken down to cause near-zero motivational force?",
+      "options": [
+        "Instrumentality (Performance-to-Outcome)",
+        "Valence (Reward Attractiveness)",
+        "Expectancy (Effort-to-Performance)",
+        "Hygiene Factor Satisfaction",
+        "Equity Referent Ratio"
+      ],
+      "correctAnswer": "Expectancy (Effort-to-Performance)",
+      "explanation": "In Vroom's Expectancy Theory (Force = Expectancy × Instrumentality × Valence), Expectancy measures an employee's belief that higher effort leads to achieving the performance target. Because managers doubt effort can achieve 120% growth, Expectancy approaches zero.",
+      "maxMarks": 1
+    },
+    {
+      "type": "Descriptive",
+      "sourceTag": "Dynamic",
+      "isPyq": false,
       "topic": "${config.targetTopic || 'Organizational Leadership & Governance'}",
       "text": "Differentiate between Transformational and Transactional leadership models. In the context of digital transformation in public sector banking, analyze how transformational leaders can overcome organizational inertia and mitigate resistance to change.",
       "maxMarks": 15,
@@ -781,7 +847,27 @@ DESCRIPTIVE QUESTIONS:
         "Transformational Levers (4 I's Framework)": 4.0,
         "Implementation Governance & Cultural Roadmap": 3.0
       },
-      "modelAnswer": "### 1. Conceptual Distinction in Leadership Models\\n\\nTransactional leadership operates on contingent rewards and active exception management, whereas Transformational leadership inspires followers through idealized influence, inspirational motivation, intellectual stimulation, and individualized consideration (Bass's 4 I's)...\\n\\n### 2. Sources of Inertia in Digital Banking Transitions\\n\\nLegacy hierarchical cultures, union resistance, fear of technological obsolescence, and siloed operational practices...\\n\\n### 3. Deploying Transformational Leadership\\n\\nFraming digital enablement as empowerment rather than replacement, cross-functional upskilling, and psychological safety...\\n\\n### 4. Governance & Cultural Integration\\n\\nEstablishing transparent metric dashboards, continuous feedback loops, and inclusive organizational redesign."
+      "modelAnswer": "### 1. Conceptual Distinction in Leadership Models\\n\\nTransactional leadership operates on contingent rewards and active exception management, whereas Transformational leadership inspires followers through idealized influence, inspirational motivation, intellectual stimulation, and individualized consideration (Bass's 4 I's)..."
+    }
+  ]
+}`;
+  } else if (subjectSlug === 'fm') {
+    subjectSpecificRules = `
+SUBJECT-SPECIFIC MANDATE (LEGACY COMBINED FINANCE & MANAGEMENT - RBI GRADE B PHASE 2):
+Anchor Static questions to classic Finance numericals/Basel III & Management theories (Maslow, Herzberg, Vroom, Blake-Mouton) and Dynamic questions to 2024–2026 RBI guidelines and corporate governance dilemmas.`;
+
+    jsonSchemaExample = `{
+  "questions": [
+    {
+      "type": "MCQ",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "${config.targetTopic || 'Corporate Finance & Basel III'}",
+      "text": "Under RBI Basel III norms (CCB = 2.5%, CCyB = 0%), what is the minimum CET-1 ratio required for a non-D-SIB scheduled commercial bank?",
+      "options": ["5.5%", "7.0%", "8.0%", "9.0%", "11.5%"],
+      "correctAnswer": "8.0%",
+      "explanation": "Minimum CET-1 (5.5%) + Capital Conservation Buffer (2.5%) = 8.0%.",
+      "maxMarks": 1
     }
   ]
 }`;
@@ -953,7 +1039,85 @@ Every MCQ must have EXACTLY 5 distinct options.`;
 }`;
   }
 
-  return `You are the Chief Examiner and Principal Paper Setter on the Services Selection Board for the Reserve Bank of India (RBI Grade B - Officers in Grade 'B' Direct Recruitment).
+  const rawNotes = String(extractedText || '').trim();
+  const sourceMode = String(config?.sourceMode || '').toLowerCase();
+  const isPlaceholderNote =
+    /^Uploaded note for /i.test(rawNotes) ||
+    /^(?:Focus examination curriculum|RBI Grade [AB] Subject Examination)/i.test(rawNotes);
+  const isNoteGrounded =
+    (sourceMode === 'upload' || sourceMode === 'existing_notes') &&
+    rawNotes.length >= 40 &&
+    !isPlaceholderNote;
+
+  const clippedNotes = rawNotes.length > 180000 ? rawNotes.slice(0, 180000) : rawNotes;
+  const noteWordCount = clippedNotes ? clippedNotes.split(/\s+/).filter(Boolean).length : 0;
+
+  if (isNoteGrounded) {
+    return `You are a precision Exam Paper Setter for ${examLabel}.
+THE CANDIDATE HAS UPLOADED THEIR OWN STUDY NOTES & ANNOTATIONS.
+Your ABSOLUTE TOP PRIORITY is 100% STRICT SOURCE FIDELITY TO THE UPLOADED NOTES BELOW.
+
+🚨 IRONCLAD NOTE-GROUNDING MANDATE (OVERRIDES ALL GENERAL SYLLABUS RULES):
+1. **100% IN-SCOPE ONLY**: EVERY single question (MCQ and Descriptive), EVERY option, EVERY correct answer, EVERY numerical calculation, and EVERY explanation MUST be derived strictly and directly from facts, definitions, formulas, figures, examples, tables, concepts, and **handwritten/margin annotations** present in the UPLOADED NOTES below.
+2. **ZERO OUT-OF-REACH / OUT-OF-CONTEXT QUESTIONS**:
+   - STRICTLY FORBIDDEN from introducing external topics, unmentioned committees, unmentioned statutory sections, unrelated RBI circulars, unrelated years, external theories, or outside current affairs NOT written inside the uploaded notes.
+   - If the notes cover only a narrow sub-topic, frame ALL ${totalMcqs} MCQs and ALL ${totalDescs} Descriptive questions deeply on THAT EXACT material—never drift into generic syllabus topics!
+3. **USE ANNOTATIONS & HIGHLIGHTS HEAVILY**:
+   - Treat handwritten margin notes, underlined terms, circled figures, starred remarks, callout boxes, arrows, comparisons, and examples inside the notes as HIGH-PRIORITY exam traps and core questions.
+4. **HOW TO KEEP DIFFICULTY "${difficulty}" WITHOUT LEAVING THE NOTES**:
+   - Build analytical depth strictly from the uploaded notes: multi-statement cross-checks ("Which statements are true per the notes?"), subtle near-miss distractors constructed from *other figures/terms in the same notes*, negative/exception checks ("Which is NOT true?"), cause-effect reasoning, match-the-following pairs from the notes, and applied scenario questions using ONLY the rules/facts present in the notes.
+   - Do NOT invent external facts to make a question harder.
+5. **EXPLANATION CITATION RULE**:
+   - EVERY MCQ "explanation" MUST start with "From your notes: " and directly reference the exact line, fact, figure, formula, or annotation in the uploaded notes that proves the answer.
+6. **NO FABRICATED PYQs**: Set "isPyq": false on every question unless the uploaded notes literally reproduce a labeled PYQ.
+7. **STRICT 5-OPTION & FORMAT VARIETY RULE**:
+   - Every MCQ MUST have EXACTLY 5 distinct options. Vary formats across direct factual/numerical, code combinations ("Only I and III"), match-the-following, exception ("INCORRECT"), and short note-based vignettes. Strictly cap "Only one / Only two / Only three" pair-counting questions to at most 1–2 per batch.
+
+SUBJECT CONTEXT: "${subjectName}"
+EXAM MODE: "${examMode}"
+DIFFICULTY LEVEL: "${difficulty}"
+TARGET MCQ COUNT: ${totalMcqs} (${mcq1Count} with "sourceTag": "Static", ${mcq2Count} with "sourceTag": "Dynamic")
+TARGET DESCRIPTIVE COUNT: ${totalDescs} (${desc1Count} with "sourceTag": "Static", ${desc2Count} with "sourceTag": "Dynamic")
+
+UPLOADED NOTES & ANNOTATIONS (~${noteWordCount} words — ONLY ALLOWED SOURCE MATERIAL):
+"""
+${clippedNotes}
+"""
+
+Output valid JSON matching this neutral note-grounded schema:
+{
+  "questions": [
+    {
+      "type": "MCQ",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "<exact heading/sub-topic from uploaded notes>",
+      "text": "<question strictly answerable from the uploaded notes/annotations>",
+      "options": ["Option 1", "Option 2", "Option 3", "Option 4", "Option 5"],
+      "correctAnswer": "<exact matching option text>",
+      "explanation": "From your notes: <exact fact, figure, formula, or annotation proving why this option is correct>",
+      "maxMarks": 1
+    }${totalDescs > 0 ? `,
+    {
+      "type": "Descriptive",
+      "sourceTag": "Static",
+      "isPyq": false,
+      "topic": "<exact heading/sub-topic from uploaded notes>",
+      "text": "<analytical descriptive prompt strictly focused on concepts explained in the uploaded notes>",
+      "maxMarks": 15,
+      "wordLimit": 400,
+      "markingScheme": {
+        "Accuracy Against Core Concepts in Notes": 5.0,
+        "Analytical Depth & Application": 5.0,
+        "Structure & Clarity": 5.0
+      },
+      "modelAnswer": "<concise structured model answer built from the concepts, figures, and annotations in the uploaded notes>"
+    }` : ''}
+  ]
+}`;
+  }
+
+  return `You are the Chief Examiner and Principal Paper Setter on the Services Selection Board for the Reserve Bank of India (${examLabel}).
 You must construct an exceptionally rigorous mock examination that matches the exact difficulty configuration requested.
 
 SUBJECT: "${subjectName}"
@@ -973,7 +1137,7 @@ MANDATORY EXAMINATION STANDARDS:
 3. QUESTION COUNT ENFORCEMENT:
    - Output EXACTLY ${mcq1Count} MCQs with "sourceTag": "Static" and "isPyq": false.
    - Output EXACTLY ${mcq2Count} MCQs with "sourceTag": "Dynamic" and "isPyq": false.
-   ${pyqCount > 0 ? `- Output EXACTLY ${pyqCount} Authentic PYQs with "isPyq": true, "pyqYear": "RBI Grade B [Year]", and "sourceTag": "Static".` : ''}
+   ${pyqCount > 0 ? `- Output EXACTLY ${pyqCount} Authentic PYQs with "isPyq": true, "pyqYear": "${examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B'} [Year]", and "sourceTag": "Static".` : ''}
    - Output EXACTLY ${desc1Count} Descriptive questions with "sourceTag": "Static".
    - Output EXACTLY ${desc2Count} Descriptive questions with "sourceTag": "Dynamic".
 
@@ -992,6 +1156,18 @@ app.post('/api/generate-questions', async (req, res) => {
     const rawSlug = config?.subjectSlug || 'general-awareness';
     const { examTrack, canonicalSlug: subjectSlug } = resolveTrackAndCanonicalSlug(rawSlug, config?.examTrack);
     const subjectName = config?.subject || 'General Banking & Economic Awareness';
+    const sourceMode = String(config?.sourceMode || '').toLowerCase();
+    const rawNotes = String(extractedText || '').trim();
+    const isPlaceholderNote =
+      /^Uploaded note for /i.test(rawNotes) ||
+      /^(?:Focus examination curriculum|RBI Grade [AB] Subject Examination)/i.test(rawNotes);
+    const isNoteGrounded = sourceMode === 'upload' || sourceMode === 'existing_notes';
+
+    if (isNoteGrounded && (rawNotes.length < 40 || isPlaceholderNote)) {
+      return res.status(400).json({
+        error: 'Your uploaded note text is empty or unreadable, so we stopped instead of generating out-of-context questions. Please upload a clearer PDF, image, DOCX, or TXT file.'
+      });
+    }
 
     const prompt = buildSubjectPrompt(rawSlug, subjectName, { ...config, examTrack }, extractedText);
 
@@ -1217,8 +1393,8 @@ app.post('/api/generate-questions', async (req, res) => {
           id: q.id || `q_mcq_${index + 1}`,
           type: 'MCQ' as const,
           sourceTag,
-          isPyq: Boolean(q.isPyq),
-          pyqYear: q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined),
+          isPyq: isNoteGrounded ? false : Boolean(q.isPyq),
+          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
           topic: fallbackTopic,
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1270,8 +1446,8 @@ app.post('/api/generate-questions', async (req, res) => {
           id: q.id || `q_desc_${index + 1}`,
           type: 'Descriptive' as const,
           sourceTag,
-          isPyq: Boolean(q.isPyq),
-          pyqYear: q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined),
+          isPyq: isNoteGrounded ? false : Boolean(q.isPyq),
+          pyqYear: isNoteGrounded ? undefined : (q.pyqYear || (q.isPyq ? (examTrack === 'grade-a' ? 'RBI Grade A' : 'RBI Grade B') : undefined)),
           topic: q.topic || config.targetTopic || (sourceTag === 'Dynamic' ? 'Macroeconomic Policy & Structural Reforms' : 'Monetary Policy & Financial Architecture'),
           difficulty: q.difficulty || config.difficulty || 'Hard',
           text,
@@ -1413,13 +1589,20 @@ app.post('/api/evaluate-descriptive', async (req, res) => {
       isPrecis ||
       maxMarks >= 30;
 
+    const isManagement =
+      question?.subjectSlug === 'management' ||
+      question?.sectionId === 'sub_management';
+
     const evaluatorPersona = isEnglishWriting
       ? isGradeA
         ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills), calibrated strictly to RBI Grade A, RBI Grade B, and SEBI Grade A descriptive toughness.
 Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~300–350w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage).`
         : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension), calibrated strictly to RBI Grade B, RBI Grade A, and SEBI Grade A descriptive toughness.
 Evaluate the candidate's written submission on editorial coherence, formal register, structural flow, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~400w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage, concise answers for RC). Do NOT penalize an English Précis or RC for omitting RBI statutory sections unless relevant to the source text.`
-      : `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B (Phase II) Examination for Economic & Social Issues (ESI) and Finance & Management (FM).
+      : isManagement
+        ? `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B Phase II — Management Paper.
+Evaluate the candidate's descriptive answer on classical & contemporary management rigor: precise theorists and frameworks (Maslow, Herzberg, Vroom, Alderfer, Blake-Mouton, Fiedler, Bass's Transformational Leadership, Kotter's 8-step change model, Johari Window, etc.), corporate governance committees (Birla, Naresh Chandra, Narayana Murthy, Uday Kotak), business ethics, practical organizational execution, and structured institutional examples. Do NOT penalize a Management answer for omitting banking capital formulas or RBI monetary policy sections unless directly asked.`
+        : `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B (Phase II) Examination for Economic & Social Issues (ESI) and Finance.
 Evaluate the candidate's descriptive answer with the highest standards of central banking rigor, analytical depth, statutory grounding, and institutional accuracy.
 
 EXAMINATION BENCHMARK & RIGOR (RBI GRADE B & BEYOND):
@@ -1732,23 +1915,45 @@ app.post('/api/extract-text', async (req, res) => {
     
     res.write(JSON.stringify({ status: 'Extracting curriculum notes & text...' }) + '\n');
 
-    const prompt = `Please extract all the readable text, handwritten or typed notes, tables, circular references, and key study topics from this image/document accurately. Preserve headings and paragraph structure clearly.`;
-    
-    const responseStream = await genai.models.generateContentStream({
-      model: 'gemini-3.1-flash-lite',
-      contents: {
-        role: 'user',
-        parts: [
-          { fileData: { fileUri: uploadResponse.uri, mimeType: uploadResponse.mimeType } },
-          { text: prompt }
-        ]
-      },
-    });
+    const prompt = `Transcribe this study note document/image COMPLETELY and FAITHFULLY.
+CRITICAL INSTRUCTIONS:
+1. Extract ALL printed text, typed paragraphs, bullet points, definitions, formulas, equations, numerical tables, dates, acts/sections, and circular references accurately.
+2. CAPTURE ALL ANNOTATIONS VERBATIM: transcribe handwritten notes, margin remarks, circled or underlined keywords, highlighted callouts, sticky-note text, arrows/connections, and starred/boxed exam tips. Format each annotation clearly inline right beside the concept it refers to using [Annotation: ...].
+3. Preserve original headings, sub-headings, lists, and paragraph structure.
+4. Output ONLY the faithful transcription — do NOT summarize, skip sections, or add outside commentary.`;
 
-    for await (const chunk of responseStream) {
-      if (chunk.text) {
-        res.write(JSON.stringify({ textChunk: chunk.text }) + '\n');
+    let extractedAny = false;
+    const extractionModels = ['gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+    let lastExtractErr: any = null;
+
+    for (const modelName of extractionModels) {
+      try {
+        const responseStream = await genai.models.generateContentStream({
+          model: modelName,
+          contents: {
+            role: 'user',
+            parts: [
+              { fileData: { fileUri: uploadResponse.uri, mimeType: uploadResponse.mimeType } },
+              { text: prompt }
+            ]
+          },
+        });
+
+        for await (const chunk of responseStream) {
+          if (chunk.text && chunk.text.trim()) {
+            extractedAny = true;
+            res.write(JSON.stringify({ textChunk: chunk.text }) + '\n');
+          }
+        }
+        if (extractedAny) break;
+      } catch (err) {
+        lastExtractErr = err;
+        console.warn(`OCR extraction failed on ${modelName}:`, err);
       }
+    }
+
+    if (!extractedAny) {
+      throw lastExtractErr || new Error('Could not extract readable text or annotations from the uploaded file.');
     }
 
     res.write(JSON.stringify({ done: true }) + '\n');

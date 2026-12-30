@@ -299,7 +299,7 @@ export function Dashboard({ user }: { user: User }) {
               <span className="hidden md:inline text-xs font-medium text-[#141413]/75 ml-2.5">
                 {isGradeA
                   ? 'Paper 1 Objective CBT (170M · -0.33) + Paper 2 English Writing (30M) + Stage 2 Interaction (40M)'
-                  : 'Static PYQ rigor paired with live RBI policy & circular synthesis for GA, ESI & FM'}
+                  : 'Static PYQ rigor paired with live RBI policy & circular synthesis for GA, ESI, Finance & Management'}
               </span>
             </div>
           </div>

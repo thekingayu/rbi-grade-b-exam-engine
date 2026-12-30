@@ -128,9 +128,42 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   });
 
-  const [gradeBSubjects, setGradeBSubjects] = useState<Subject[]>(() =>
-    safeReadStorage<Subject[]>(initialUid, 'subjects', INITIAL_SUBJECTS)
-  );
+  const migrateSplitFinanceManagement = (list: Subject[]): { list: Subject[]; changed: boolean } => {
+    if (!Array.isArray(list) || list.length === 0) return { list: INITIAL_SUBJECTS, changed: true };
+    const hasFinance = list.some((s) => s.id === 'sub_finance' || s.slug === 'finance');
+    const hasManagement = list.some((s) => s.id === 'sub_management' || s.slug === 'management');
+    const hasCombinedFm = list.some((s) => s.id === 'sub_fm' || s.slug === 'fm');
+
+    const financeDef = INITIAL_SUBJECTS.find((s) => s.id === 'sub_finance');
+    const mgmtDef = INITIAL_SUBJECTS.find((s) => s.id === 'sub_management');
+    if (!financeDef || !mgmtDef) return { list, changed: false };
+
+    if (!hasCombinedFm && hasFinance && hasManagement) return { list, changed: false };
+
+    const next: Subject[] = [];
+    let inserted = false;
+    for (const item of list) {
+      if (item.id === 'sub_fm' || item.slug === 'fm') {
+        if (!hasFinance) next.push(financeDef);
+        if (!hasManagement) next.push(mgmtDef);
+        inserted = true;
+      } else {
+        next.push(item);
+      }
+    }
+    if (!inserted) {
+      if (!hasFinance) next.push(financeDef);
+      if (!hasManagement) next.push(mgmtDef);
+    }
+    return { list: next, changed: true };
+  };
+
+  const [gradeBSubjects, setGradeBSubjects] = useState<Subject[]>(() => {
+    const raw = safeReadStorage<Subject[]>(initialUid, 'subjects', INITIAL_SUBJECTS);
+    const { list, changed } = migrateSplitFinanceManagement(raw);
+    if (changed) safeWriteStorage(initialUid, 'subjects', list);
+    return list;
+  });
   const [gradeASubjects, setGradeASubjects] = useState<Subject[]>(() =>
     safeReadStorage<Subject[]>(initialUid, 'grade_a_subjects', GRADE_A_INITIAL_SUBJECTS)
   );
@@ -285,8 +318,9 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     if (Array.isArray(data.customSubjects) && data.customSubjects.length > 0) {
-      setGradeBSubjects(data.customSubjects);
-      safeWriteStorage(uid, 'subjects', data.customSubjects);
+      const { list: migratedSubjects } = migrateSplitFinanceManagement(data.customSubjects);
+      setGradeBSubjects(migratedSubjects);
+      safeWriteStorage(uid, 'subjects', migratedSubjects);
     }
 
     if (Array.isArray(data.gradeASubjects) && data.gradeASubjects.length > 0) {
@@ -488,7 +522,10 @@ export const SubjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } catch {
         setExamTrackState('grade-b');
       }
-      setGradeBSubjects(safeReadStorage<Subject[]>(uid, 'subjects', INITIAL_SUBJECTS));
+      const cachedGradeB = safeReadStorage<Subject[]>(uid, 'subjects', INITIAL_SUBJECTS);
+      const { list: migratedGradeB, changed: gradeBMigrated } = migrateSplitFinanceManagement(cachedGradeB);
+      setGradeBSubjects(migratedGradeB);
+      if (gradeBMigrated) safeWriteStorage(uid, 'subjects', migratedGradeB);
       setGradeASubjects(safeReadStorage<Subject[]>(uid, 'grade_a_subjects', GRADE_A_INITIAL_SUBJECTS));
       try {
         setGradeBTargetExamDateState(localStorage.getItem(getScopedKey(uid, 'exam_date')) || DEFAULT_TARGET_DATE);

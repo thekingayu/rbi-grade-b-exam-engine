@@ -204,10 +204,16 @@ export function SubjectDashboard({ user }: { user: User }) {
     setIsUploadingNote(true);
     try {
       let text = '';
-      if (file.type.includes('text') || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+      const lowerName = file.name.toLowerCase();
+      if (
+        file.type.startsWith('text/') ||
+        lowerName.endsWith('.txt') ||
+        lowerName.endsWith('.md') ||
+        lowerName.endsWith('.csv')
+      ) {
         text = await file.text();
       } else {
-        // Run chunked upload and Gemini OCR/extraction
+        // Run chunked upload and Gemini OCR/annotation extraction
         const uploadId = Date.now().toString() + Math.random().toString(36).substring(7);
         const chunkSize = 10 * 1024 * 1024;
         const totalChunks = Math.ceil(file.size / chunkSize);
@@ -243,6 +249,7 @@ export function SubjectDashboard({ user }: { user: User }) {
         const reader = res.body!.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let streamError: string | null = null;
 
         while (true) {
           const { value, done } = await reader.read();
@@ -252,22 +259,34 @@ export function SubjectDashboard({ user }: { user: User }) {
           buffer = lines.pop() || '';
           for (const line of lines) {
             if (!line.trim()) continue;
+            let data: any = null;
             try {
-              const data = JSON.parse(line);
-              if (data.textChunk) text += data.textChunk;
-            } catch (e) {}
+              data = JSON.parse(line);
+            } catch {
+              continue;
+            }
+            if (data.textChunk) text += data.textChunk;
+            if (data.error) streamError = String(data.error);
           }
         }
         if (buffer.trim()) {
           try {
             const data = JSON.parse(buffer);
             if (data.textChunk) text += data.textChunk;
-          } catch (e) {}
+            if (data.error) streamError = String(data.error);
+          } catch {}
+        }
+        if (streamError) {
+          throw new Error(streamError);
         }
       }
 
-      const finalText = text.trim() || `Uploaded note for ${currentSubject.name} (${file.name}).`;
+      const finalText = text.trim();
+      if (finalText.length < 20) {
+        throw new Error('Could not extract readable text or annotations from this file. Please upload a clearer PDF, image, or text note.');
+      }
 
+      setNoteError(null);
       addNote({
         userId: user.uid,
         subjectId: currentSubject.id,

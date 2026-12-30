@@ -734,6 +734,7 @@ export function Flashcards({ user }: { user: User }) {
       const shortLabel = (sub?.name || s.subjectName)
         .replace('Economic & Social Issues', 'ESI')
         .replace('Finance & Management', 'FM')
+        .replace('Management', 'Mgmt')
         .replace('General Awareness', 'GA')
         .replace('Quantitative Aptitude', 'Quant')
         .replace('Reasoning Aptitude', 'Reasoning')

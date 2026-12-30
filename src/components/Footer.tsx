@@ -97,7 +97,8 @@ export function Footer() {
                     { label: 'English Language', weight: '30 Qs' },
                     { label: 'Phase II: ESI', weight: 'Paper I' },
                     { label: 'Phase II: Writing', weight: 'Paper II' },
-                    { label: 'Phase II: FM', weight: 'Paper III' }
+                    { label: 'Phase II: Finance', weight: 'Paper III-A' },
+                    { label: 'Phase II: Management', weight: 'Paper III-B' }
                   ]
               ).map((item) => (
                 <div

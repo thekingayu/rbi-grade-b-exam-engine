@@ -181,9 +181,13 @@ export function Profile({ user }: { user: User }) {
                   ? 'English Writing'
                   : sec.subjectSlug === 'esi'
                     ? 'ESI'
-                    : sec.subjectSlug === 'fm'
-                      ? 'Finance & Mgmt'
-                      : sec.title;
+                    : sec.subjectSlug === 'finance'
+                      ? 'Finance'
+                      : sec.subjectSlug === 'management'
+                        ? 'Management'
+                        : sec.subjectSlug === 'fm'
+                          ? 'Finance & Mgmt'
+                          : sec.title;
       return {
         code: sec.code,
         shortLabel,

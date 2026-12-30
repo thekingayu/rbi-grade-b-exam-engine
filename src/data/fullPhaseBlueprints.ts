@@ -242,8 +242,8 @@ export const FULL_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
   slug: 'phase-2-full',
   phase: 'Phase 2',
   title: 'Full-Length RBI Grade B Phase 2 Exam',
-  subtitle: 'Complete 3-Paper, 300-mark Mains selection battery: Paper I (ESI), Paper II (English Writing) & Paper III (FM).',
-  badge: 'PHASE 2 MAINS · 3 PAPERS · 300 MARKS',
+  subtitle: 'Complete 300-mark Mains selection battery: Paper I (ESI), Paper II (English Writing), Paper III-A (Finance) & Paper III-B (Management).',
+  badge: 'PHASE 2 MAINS · 4 SECTIONS · 300 MARKS',
   accentColor: '#8B5CF6',
   totalMarks: 300,
   totalQuestions: 67,
@@ -323,49 +323,74 @@ export const FULL_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
       ]
     },
     {
-      id: 'sub_fm',
-      slug: 'fm',
-      name: 'Paper III · Finance & Management',
-      shortName: 'Paper III: FM',
+      id: 'sub_finance',
+      slug: 'finance',
+      name: 'Paper III (Part A) · Finance',
+      shortName: 'Paper III: Finance',
       accentColor: '#10B981',
-      totalMarks: 100,
-      durationMinutes: 120,
-      questionCount: 34,
-      mcqCount: 30,
-      descCount: 4,
+      totalMarks: 50,
+      durationMinutes: 60,
+      questionCount: 17,
+      mcqCount: 15,
+      descCount: 2,
       negativeMarking: 0.25,
-      description: '100 Marks (50 Objective [10×1m + 20×2m] + 50 Descriptive [2×10m + 2×15m]) covering Basel III, corporate finance & leadership.',
+      description: '50 Marks (25 Objective [5×1m + 10×2m] + 25 Descriptive [1×10m + 1×15m]) covering Basel III, corporate finance numericals, derivatives & RBI circulars.',
       batches: [
         {
           batchIndex: 1,
-          mcqStatic: 15,
-          mcqDynamic: 0,
+          mcqStatic: 8,
+          mcqDynamic: 6,
           descStatic: 0,
           descDynamic: 0,
-          pyqCount: 0,
-          mcqOneMarkCount: 10,
-          mcqTwoMarkCount: 5,
-          batchFocus: 'FM Objective Part A (10 MCQs of 1 mark + 5 MCQs of 2 marks): Corporate Finance Numericals (WACC, YTM, Duration, DuPont, DSCR, Beta), Derivatives, Basel III CET-1 & Classical Motivation Theories'
+          pyqCount: 1,
+          mcqOneMarkCount: 5,
+          mcqTwoMarkCount: 10,
+          batchFocus: 'Finance Objective Section (5 MCQs of 1 mark + 10 MCQs of 2 marks including 1 PYQ): Corporate Finance Numericals (WACC, YTM, Duration, DuPont, DSCR, Beta), Derivatives, Basel III CET-1, Financial Markets & 2024–2026 RBI Master Directions/CBDC'
         },
         {
           batchIndex: 2,
           mcqStatic: 0,
-          mcqDynamic: 13,
+          mcqDynamic: 0,
+          descStatic: 1,
+          descDynamic: 1,
+          pyqCount: 0,
+          batchFocus: 'Finance Descriptive Section (1 question of 10 Marks / 400 words Static Financial Regulation/Markets Essay + 1 question of 15 Marks / 600 words Dynamic Financial Risk/Banking Supervision Case Dilemma)'
+        }
+      ]
+    },
+    {
+      id: 'sub_management',
+      slug: 'management',
+      name: 'Paper III (Part B) · Management',
+      shortName: 'Paper III: Mgmt',
+      accentColor: '#F43F5E',
+      totalMarks: 50,
+      durationMinutes: 60,
+      questionCount: 17,
+      mcqCount: 15,
+      descCount: 2,
+      negativeMarking: 0.25,
+      description: '50 Marks (25 Objective [5×1m + 10×2m] + 25 Descriptive [1×10m + 1×15m]) covering leadership, motivation, OB, HRD, communication & ethics.',
+      batches: [
+        {
+          batchIndex: 1,
+          mcqStatic: 8,
+          mcqDynamic: 6,
           descStatic: 0,
           descDynamic: 0,
-          pyqCount: 2,
-          mcqOneMarkCount: 0,
-          mcqTwoMarkCount: 15,
-          batchFocus: 'FM Objective Part B (15 Case/Multi-Statement MCQs of 2 marks each including 2 PYQs): 2024–2026 RBI Master Directions, FinTech/CBDC, Corporate Governance Committees, Ethics & Leadership Caselets'
+          pyqCount: 1,
+          mcqOneMarkCount: 5,
+          mcqTwoMarkCount: 10,
+          batchFocus: 'Management Objective Section (5 MCQs of 1 mark + 10 MCQs of 2 marks including 1 PYQ): Classical Motivation & Leadership Theories (Maslow, Herzberg, Vroom, Blake-Mouton), Organisational Behaviour, HRD, Communication Barriers, Corporate Governance Committees & Business Ethics'
         },
         {
-          batchIndex: 3,
+          batchIndex: 2,
           mcqStatic: 0,
           mcqDynamic: 0,
-          descStatic: 2,
-          descDynamic: 2,
+          descStatic: 1,
+          descDynamic: 1,
           pyqCount: 0,
-          batchFocus: 'FM Descriptive Paper (2 questions of 10 Marks / 400 words Static Finance/Supervision Essays + 2 questions of 15 Marks / 600 words Leadership & Governance Case Dilemmas)'
+          batchFocus: 'Management Descriptive Section (1 question of 10 Marks / 400 words Static Leadership/Motivation/HRD Essay + 1 question of 15 Marks / 600 words Dynamic Corporate Governance, Ethics & Organizational Change Case Dilemma)'
         }
       ]
     }

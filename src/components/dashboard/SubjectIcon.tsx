@@ -2,6 +2,7 @@ import React from 'react';
 import { 
   Brain, Compass, Calculator, BookOpen, 
   TrendingUp, PenTool, DollarSign, Layers,
+  Landmark, Briefcase,
   LucideIcon 
 } from 'lucide-react';
 
@@ -13,6 +14,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   TrendingUp,
   PenTool,
   DollarSign,
+  Landmark,
+  Briefcase,
   Layers,
 };
 

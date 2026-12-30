@@ -456,132 +456,140 @@ export const SYLLABUS_SECTIONS: SyllabusSection[] = [
     ]
   },
   {
-    code: 'B3',
-    title: 'Paper III: Finance & Management (FM)',
-    badge: 'Phase 2 • Paper III',
-    subjectSlug: 'fm',
-    questionsOrMarks: '100 Marks (50M MCQ + 50M Desc)',
-    duration: '120 min (30m MCQ + 90m Desc)',
+    code: 'B3-F',
+    title: 'Paper III (Part A): Finance',
+    badge: 'Phase 2 • Finance',
+    subjectSlug: 'finance',
+    questionsOrMarks: '50 Marks (25M MCQ + 25M Desc)',
+    duration: '60 min (separate test)',
     nature: 'Objective + Typed Descriptive',
     topics: [
-      // Part 1: Finance
       {
         id: 'fm_financial_system',
         topic: 'Financial System & Intermediaries',
         whatToCover: 'Structure of the Indian financial system, financial intermediaries, instruments, and regulators (RBI, SEBI, IRDAI, PFRDA).',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_rbi_institutions',
         topic: 'Functions of RBI & Specialized Institutions',
         whatToCover: 'Functions of RBI; NABARD, SIDBI, EXIM Bank, NHB, NaBFID and other specialized developmental financial institutions.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_financial_markets',
         topic: 'Financial Markets',
         whatToCover: 'Money market (call/notice, T-Bills, CP, CD, Treps), capital market, forex market, bond and equity markets.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_risk_management',
         topic: 'Risk Management & Basel Norms',
         whatToCover: 'Banking risks (credit, market, operational) and mitigation strategies; Basel I, II, III norms; NPAs, Provisioning & PCA framework.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_derivatives',
         topic: 'Derivatives & Hedging',
         whatToCover: 'Basics of forwards, futures, options and swaps; hedging mechanisms and interest rate swaps.',
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_banking_trends',
         topic: 'Banking Sector Trends & Reforms',
         whatToCover: 'Reforms, digital transformation, payment systems (UPI, NEFT, RTGS, CBDC), FinTech innovations.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_financial_inclusion',
         topic: 'Financial Inclusion',
         whatToCover: 'Role of technology in inclusive banking, PMJDY, business correspondents, priority sector lending (PSL).',
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_public_finance_fiscal',
         topic: 'Public Finance & Fiscal Policy',
         whatToCover: 'Union Budget, direct and indirect taxes, GST, FRBM Act, Finance Commission recommendations.',
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_inflation',
         topic: 'Inflation Dynamics',
         whatToCover: 'CPI, WPI, headline vs core trends, causes and monetary control measures.',
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_corp_governance_banking',
         topic: 'Corporate Governance in Banking',
         whatToCover: 'Governance practices in the banking sector, board composition, risk committees, ethics.',
-        subjectSlug: 'fm'
+        subjectSlug: 'finance'
       },
       {
         id: 'fm_ppp_investments',
         topic: 'PPP & Portfolio Investments',
         whatToCover: 'Public-private partnerships, infrastructure financing, portfolio investment theories.',
-        subjectSlug: 'fm'
-      },
-
-      // Part 2: Management
+        subjectSlug: 'finance'
+      }
+    ]
+  },
+  {
+    code: 'B3-M',
+    title: 'Paper III (Part B): Management',
+    badge: 'Phase 2 • Management',
+    subjectSlug: 'management',
+    questionsOrMarks: '50 Marks (25M MCQ + 25M Desc)',
+    duration: '60 min (separate test)',
+    nature: 'Objective + Typed Descriptive',
+    topics: [
       {
         id: 'fm_mgmt_basics_process',
         topic: 'Management Basics & Process',
         whatToCover: 'Nature, scope and functions of management: Planning, organising, staffing, directing, controlling.',
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_leadership',
         topic: 'Leadership Styles & Theories',
         whatToCover: 'Styles, theories and the role of leadership: Trait, behavioral, situational, transformational, Fiedler, Blake-Mouton.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_hrd',
         topic: 'Human Resource Development (HRD)',
         whatToCover: 'HRD concepts, training, performance appraisal, 360-degree feedback, career progression.',
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_motivation',
         topic: 'Motivation & Morale',
         whatToCover: 'Theories (Maslow, Herzberg, McGregor, Vroom, Alderfer, McClelland), incentives, employee satisfaction.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_communication',
         topic: 'Communication in Organisations',
         whatToCover: 'Types, process, barriers, interpersonal networks, role of IT in communication.',
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_org_behaviour',
         topic: 'Organisational Behaviour',
         whatToCover: 'Role of managers, personality, team dynamics, decision-making, conflict management.',
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       },
       {
         id: 'fm_ethics_governance',
         topic: 'Corporate Governance & Ethics',
         whatToCover: 'Principles, mechanisms, regulatory codes, whistleblower protection and impact on organisations.',
         highWeightage: true,
-        subjectSlug: 'fm'
+        subjectSlug: 'management'
       }
     ]
   }
@@ -783,10 +791,16 @@ export function Syllabus({ user }: { user: User }) {
                     <td className="py-3 px-3.5">Descriptive, typed on screen (Essay, Precis, Comprehension)</td>
                   </tr>
                   <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
-                    <td className="py-3 px-3.5">Paper III: Finance & Management (FM)</td>
-                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">100</td>
-                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">120 min</td>
-                    <td className="py-3 px-3.5">Objective (50M) + Descriptive typed on screen (50M)</td>
+                    <td className="py-3 px-3.5">Paper III (Part A): Finance</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">50</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">60 min</td>
+                    <td className="py-3 px-3.5">Separate test: Objective (25M) + Descriptive (25M)</td>
+                  </tr>
+                  <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
+                    <td className="py-3 px-3.5">Paper III (Part B): Management</td>
+                    <td className="py-3 px-3.5 font-mono font-bold tabular-nums text-[#141413] dark:text-[#FAF8EC]">50</td>
+                    <td className="py-3 px-3.5 whitespace-nowrap tabular-nums">60 min</td>
+                    <td className="py-3 px-3.5">Separate test: Objective (25M) + Descriptive (25M)</td>
                   </tr>
                   <tr className="hover:bg-[#FAF8EC]/60 dark:hover:bg-[#141413]/50">
                     <td className="py-3 px-3.5 font-bold text-[#141413] dark:text-[#FFD426] whitespace-nowrap">Interview</td>
@@ -1052,7 +1066,7 @@ export function Syllabus({ user }: { user: User }) {
                   <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#0D47FF] dark:text-[#ECD5FF] uppercase">
                       <span className="w-2 h-2 rounded-full bg-[#0D47FF] border border-[#141413]" />
-                      <span>FM: Part 1 Finance</span>
+                      <span>Finance (Separate)</span>
                     </span>
                     <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
                       Indian financial system and RBI functions; money, capital, forex and bond markets; Basel norms, risk management, NPAs; repo, reverse repo, CRR, SLR; financial inclusion and digital payments; derivatives; inflation and fiscal policy.
@@ -1062,7 +1076,7 @@ export function Syllabus({ user }: { user: User }) {
                   <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#141413] dark:text-[#ECD5FF] uppercase">
                       <span className="w-2 h-2 rounded-full bg-[#ECD5FF] border border-[#141413]" />
-                      <span>FM: Part 2 Management</span>
+                      <span>Management (Separate)</span>
                     </span>
                     <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
                       Leadership theories and styles; motivation theories; communication process and barriers; HRD and performance appraisal; organisational behaviour; corporate governance and ethics; functions of management; decision-making and conflict management.
@@ -1095,7 +1109,7 @@ export function Syllabus({ user }: { user: User }) {
                 <p className="text-[#40403B] dark:text-[#A3A399] text-[11px]">
                   {isGradeA
                     ? 'Revise RBI circulars, banking awareness, Union Budget, and last 6 months current affairs using flashcards and spaced review.'
-                    : 'Build concepts in ESI and FM from standard sources, then practise typed descriptive answers with structured examples.'}
+                    : 'Build concepts in ESI, Finance, and Management independently, then practise typed descriptive answers for each subject.'}
                 </p>
               </div>
               <div className="p-3.5 rounded-xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#141413]/30 dark:border-[#2E2E2A] space-y-1">
