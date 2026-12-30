@@ -309,7 +309,7 @@ export const FULL_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
       mcqCount: 0,
       descCount: 3,
       negativeMarking: 0,
-      description: '100 Marks Descriptive Writing: 1 Essay (40 Marks / 400w), 1 Official Speech Précis (30 Marks / 170w) & Reading Comprehension (30 Marks).',
+      description: '100 Marks Descriptive Writing: 1 Essay (40 Marks / 400w), 1 Official Speech Précis (30 Marks / 30–40w from ~100–120w passage) & Reading Comprehension (30 Marks).',
       batches: [
         {
           batchIndex: 1,
@@ -318,7 +318,7 @@ export const FULL_PHASE_2_BLUEPRINT: FullPhaseBlueprint = {
           descStatic: 2,
           descDynamic: 1,
           pyqCount: 0,
-          batchFocus: 'Official RBI Grade B Paper II English Writing: Exactly 1 Central-Banking/Economic Essay (maxMarks: 40, wordLimit: 400), 1 Speech/Policy Précis with complete ~450-word source text (maxMarks: 30, wordLimit: 170), and 1 Dense Economic Reading Comprehension with full passage and 5 analytical sub-questions (maxMarks: 30, wordLimit: 350)'
+          batchFocus: 'Official RBI Grade B Paper II English Writing (RBI/SEBI Grade A/B toughness): Exactly 1 Central-Banking/Economic Essay (maxMarks: 40, wordLimit: 400), 1 Speech/Policy Précis with a strictly 100–120 word dense formal source text (maxMarks: 30, wordLimit: 40, target summary 30–40 words + apt title), and 1 Dense Economic Reading Comprehension with full passage and 5 analytical sub-questions (maxMarks: 30, wordLimit: 350)'
         }
       ]
     },
@@ -582,7 +582,7 @@ export const GRADE_A_PAPER_2_BLUEPRINT: FullPhaseBlueprint = {
       mcqCount: 0,
       descCount: 3,
       negativeMarking: 0,
-      description: '2 Essays (10 Marks each, ~300–350 words) + 1 Précis (10 Marks, ~1/3 length with apt title).',
+      description: '2 Essays (10 Marks each, ~300–350 words) + 1 Précis (10 Marks, 30–40 words from a 100–120 word passage with apt title).',
       batches: [
         {
           batchIndex: 1,
@@ -591,7 +591,7 @@ export const GRADE_A_PAPER_2_BLUEPRINT: FullPhaseBlueprint = {
           descStatic: 2,
           descDynamic: 1,
           pyqCount: 0,
-          batchFocus: 'Official RBI Grade A Paper 2 English Writing Skills: EXACTLY 2 Essay questions (each maxMarks: 10, wordLimit: 325 — one on Banking/Economy/Financial Inclusion, one on Society/Governance/Technology) AND 1 Précis Writing question (maxMarks: 10, wordLimit: 120) with a complete ~360-word formal source passage.'
+          batchFocus: 'Official RBI Grade A Paper 2 English Writing Skills (RBI/SEBI Grade A/B toughness): EXACTLY 2 Essay questions (each maxMarks: 10, wordLimit: 325 — one on Banking/Economy/Financial Inclusion, one on Society/Governance/Technology) AND 1 Précis Writing question (maxMarks: 10, wordLimit: 40, target summary 30–40 words + apt title) with a strictly 100–120 word dense formal source passage.'
         }
       ]
     }

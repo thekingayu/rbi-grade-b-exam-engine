@@ -565,6 +565,17 @@ export function Exam({ user }: { user: User }) {
     test.subjectSlug === 'english-writing' ||
     test.subjectSlug === 'grade-a-english-writing';
 
+  const isPrecisQuestion =
+    currentQ.type === 'Descriptive' &&
+    /pr[eé]cis/i.test(`${currentQ.topic || ''} ${currentQ.text || ''}`);
+
+  const currentDescAnswer = currentQ.type === 'Descriptive' ? (answers[currentQId] || '') : '';
+  const currentTitleMatch = currentDescAnswer.match(/^\s*title\s*:\s*([^\n]+)\n+([\s\S]*)$/i);
+  const currentBodyWordCount = currentTitleMatch
+    ? currentTitleMatch[2].trim().split(/\s+/).filter(Boolean).length
+    : currentDescAnswer.trim().split(/\s+/).filter(Boolean).length;
+  const currentTotalWordCount = currentDescAnswer.trim().split(/\s+/).filter(Boolean).length;
+
   const mcqMarkLabel = currentQ.maxMarks
     ? `+${currentQ.maxMarks} Mark${currentQ.maxMarks > 1 ? 's' : ''}`
     : '+1 Mark';
@@ -753,7 +764,9 @@ export function Exam({ user }: { user: User }) {
 
             {currentQ.type === 'Descriptive' && (
               <div className="px-4 py-3 bg-[#ECD5FF]/45 dark:bg-[#1C1C1A] border-[1.5px] border-[#141413] dark:border-[#ECD5FF]/50 text-xs sm:text-sm font-mono font-bold text-[#141413] dark:text-[#ECD5FF] rounded-xl tabular-nums">
-                Word limit: {currentQ.wordLimit || 250} words • {currentQ.maxMarks || 15} marks
+                {isPrecisQuestion
+                  ? `Target: 30–40 words body (1/3 of passage) + apt title • ${currentQ.maxMarks || 10} marks`
+                  : `Word limit: ${currentQ.wordLimit || 250} words • ${currentQ.maxMarks || 15} marks`}
               </div>
             )}
 
@@ -842,21 +855,43 @@ export function Exam({ user }: { user: User }) {
                             value={answers[currentQId] || ''}
                             onChange={(e) => handleAnswerChange(e.target.value)}
                             placeholder={
-                              isEnglishWritingQuestion
-                                ? `Draft your ${isGradeATest ? 'Paper 2' : 'Paper II'} response focusing on coherence, formal register, clarity, and structure...`
-                                : `Type your structured answer here adhering to ${trackLabel} descriptive guidelines...`
+                              isPrecisQuestion
+                                ? `Title: Concise 4–7 word title\n\nWrite a crisp 30–40 word précis in your own words (about one-third of the passage)...`
+                                : isEnglishWritingQuestion
+                                  ? `Draft your ${isGradeATest ? 'Paper 2' : 'Paper II'} response focusing on coherence, formal register, clarity, and structure...`
+                                  : `Type your structured answer here adhering to ${trackLabel} descriptive guidelines...`
                             }
-                            className="w-full h-56 sm:h-96 p-3.5 sm:p-6 bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] outline-none text-[#141413] dark:text-[#FAF8EC] resize-y text-sm sm:text-lg leading-relaxed"
+                            className={clsx(
+                              "w-full p-3.5 sm:p-6 bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] rounded-2xl focus:border-[#0D47FF] dark:focus:border-[#ECD5FF] outline-none text-[#141413] dark:text-[#FAF8EC] resize-y text-sm sm:text-lg leading-relaxed",
+                              isPrecisQuestion ? "h-44 sm:h-60" : "h-56 sm:h-96"
+                            )}
                           />
                           <div className="flex flex-wrap justify-between items-center gap-2 mt-3">
                             <span className="text-xs font-mono text-[#66665E] dark:text-[#A3A399]">
-                              {isEnglishWritingQuestion
-                                ? `${isGradeATest ? 'Paper 2' : 'Paper II'} Standard: Clarity • Tone • Vocabulary • Analytical Precision`
-                                : 'Phase II Standard: Statutory provisions • Regulatory circulars • Policy implications'}
+                              {isPrecisQuestion
+                                ? 'RBI / SEBI Standard: 1/3 length (30–40 words body) • Original phrasing • Apt Title'
+                                : isEnglishWritingQuestion
+                                  ? `${isGradeATest ? 'Paper 2' : 'Paper II'} Standard: Clarity • Tone • Vocabulary • Analytical Precision`
+                                  : 'Phase II Standard: Statutory provisions • Regulatory circulars • Policy implications'}
                             </span>
-                            <span className="text-xs sm:text-sm font-bold text-[#141413] dark:text-[#FAF8EC] bg-[#FAF8EC] dark:bg-[#141413] border border-[#E5E1CE] dark:border-[#2E2E2A] px-3 py-1 rounded-md font-mono tabular-nums">
-                              {answers[currentQId]?.trim().split(/\s+/).filter(w => w.length > 0).length || 0} / {currentQ.wordLimit || 250} words
-                            </span>
+                            {isPrecisQuestion ? (
+                              <span className={clsx(
+                                "text-xs sm:text-sm font-bold px-3 py-1 rounded-md font-mono tabular-nums border",
+                                currentBodyWordCount >= 30 && currentBodyWordCount <= 40
+                                  ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40"
+                                  : (currentBodyWordCount >= 25 && currentBodyWordCount < 30) || (currentBodyWordCount > 40 && currentBodyWordCount <= 45)
+                                    ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40"
+                                    : currentBodyWordCount > 45
+                                      ? "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/40"
+                                      : "text-[#141413] dark:text-[#FAF8EC] bg-[#FAF8EC] dark:bg-[#141413] border-[#E5E1CE] dark:border-[#2E2E2A]"
+                              )}>
+                                {currentBodyWordCount} / 30–40 words{currentTitleMatch ? ' (body)' : ''}
+                              </span>
+                            ) : (
+                              <span className="text-xs sm:text-sm font-bold text-[#141413] dark:text-[#FAF8EC] bg-[#FAF8EC] dark:bg-[#141413] border border-[#E5E1CE] dark:border-[#2E2E2A] px-3 py-1 rounded-md font-mono tabular-nums">
+                                {currentTotalWordCount} / {currentQ.wordLimit || 250} words
+                              </span>
+                            )}
                           </div>
                         </div>
                       )}

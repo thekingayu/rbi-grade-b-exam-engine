@@ -436,7 +436,7 @@ export const SYLLABUS_SECTIONS: SyllabusSection[] = [
       {
         id: 'eng_w_precis',
         topic: 'Précis Writing (30 Marks)',
-        whatToCover: 'Summarising an official central banking speech or policy report concisely while retaining the core proposition and assigning a suitable title (approx. 170 words).',
+        whatToCover: 'Summarising a dense 100–120 word central banking, policy, or SEBI-level passage into 30–40 original words (~1/3 length) with an apt title.',
         highWeightage: true,
         subjectSlug: 'english-writing'
       },
@@ -1024,7 +1024,7 @@ export function Syllabus({ user }: { user: User }) {
                       <span>Précis Writing</span>
                     </span>
                     <p className="text-xs text-[#40403B] dark:text-[#A3A399] leading-relaxed">
-                      Condensing ~450-word financial or policy passages into one-third length with an accurate title, preserving core facts without copying verbatim sentences.
+                      Condensing dense 100–120 word financial or regulatory passages (RBI/SEBI Grade A & B calibre) into 30–40 original words with an accurate title, preserving core meaning without copying verbatim phrases.
                     </p>
                   </div>
                   <div className="p-4 rounded-2xl bg-[#FAF8EC] dark:bg-[#141413] border-[1.5px] border-[#E5E1CE] dark:border-[#2E2E2A] space-y-2">

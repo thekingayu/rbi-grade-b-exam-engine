@@ -1098,7 +1098,7 @@ export function Results({ user }: { user: User }) {
                         )}
                         {q.wordLimit && (
                           <span className="px-2.5 py-0.5 bg-[#FFFFFF] dark:bg-[#1C1C1A] border border-[#E5E1CE] dark:border-[#2E2E2A] text-[#5C5A52] dark:text-[#A8A396] text-[11px] font-mono font-bold rounded-full">
-                            Word Limit: {q.wordLimit}
+                            {/pr[eé]cis/i.test(`${q.topic || ''} ${q.text || ''}`) ? 'Target: 30–40 words + title' : `Word Limit: ${q.wordLimit}`}
                           </span>
                         )}
                       </div>
@@ -1124,7 +1124,7 @@ export function Results({ user }: { user: User }) {
                       )}
                     </div>
                     
-                    <p className="text-[#141413] dark:text-[#FAF8EC] font-medium mb-6 text-sm sm:text-base leading-relaxed">
+                    <p className="text-[#141413] dark:text-[#FAF8EC] font-medium mb-6 text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                       {q.text}
                     </p>
                     

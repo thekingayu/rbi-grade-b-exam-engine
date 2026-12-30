@@ -223,9 +223,9 @@ DIFFICULTY CALIBRATION — OFFICIAL ${examLabel} STANDARD:
   * Descriptive: Construct boardroom regulatory/risk-governance crises requiring Basel/RBI supervisory mechanics and structural change-management execution.`;
   } else if (subjectSlug === 'english-writing') {
     subjectExtremeSpecs = `
-- EXTREME WRITING MANDATE:
-  * Essay topics must pose sharp macroeconomic/central-banking paradoxes (e.g., AI-driven productivity vs monetary policy transmission lags, or CBDC programmability vs privacy & commercial bank disintermediation).
-  * Précis source passages must be dense, multi-layered institutional speeches requiring exact abstraction without losing nuance.`;
+- EXTREME WRITING MANDATE (RBI GRADE A, RBI GRADE B & SEBI GRADE A CALIBRE):
+  * Essay topics must pose sharp macroeconomic, central-banking, or capital-market paradoxes (e.g., AI-driven productivity vs monetary policy transmission lags, CBDC programmability vs privacy & bank disintermediation, or passive index inflows vs price discovery & corporate governance).
+  * Précis source passages MUST be strictly 100–120 words long (compact, NEVER 250–450 words) yet intensely dense—packed with multi-layered institutional/regulatory/economic clauses, nuanced qualifiers, and causal trade-offs—demanding exact abstraction into strictly 30–40 original words (~1/3 length) with an apt 4–7 word title.`;
   }
 
   return `
@@ -787,18 +787,21 @@ DESCRIPTIVE QUESTIONS:
 }`;
   } else if (subjectSlug === 'english-writing' && examTrack === 'grade-a') {
     subjectSpecificRules = `
-SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE A PAPER 2):
+SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE A PAPER 2 | RBI/SEBI CALIBRE):
 30-mark official descriptive keyboard-typed examination (45 minutes) consisting of EXACTLY 3 tasks totaling 30 marks:
 1. QUESTION 1 — ESSAY 1 (maxMarks: 10, wordLimit: 325, sourceTag: "Static"):
-   - Authoritative essay topic on Banking, Indian Economy, or Financial Inclusion (~300–350 words).
+   - Authoritative essay topic on Banking, Indian Economy, Capital Markets, or Financial Inclusion (~300–350 words).
    - Set "maxMarks": 10 and "wordLimit": 325.
 2. QUESTION 2 — ESSAY 2 (maxMarks: 10, wordLimit: 325, sourceTag: "Static"):
    - Authoritative essay topic on Social Issues, Governance, Sustainability, or Technology (~300–350 words).
    - Set "maxMarks": 10 and "wordLimit": 325.
-3. QUESTION 3 — PRÉCIS WRITING (maxMarks: 10, wordLimit: 120, sourceTag: "Dynamic"):
-   - Inside "text", you MUST include a COMPLETE, cohesive ~340–380 word formal economic/policy passage right inside the prompt followed by instructions to write a précis in ~120 words (~1/3 length) with an apt title.
-   - Set "maxMarks": 10 and "wordLimit": 120.
-CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with a complete embedded source passage for the Précis.`;
+3. QUESTION 3 — PRÉCIS WRITING (maxMarks: 10, wordLimit: 40, sourceTag: "Dynamic"):
+   - CRITICAL LENGTH RULE (OFFICIAL RBI GRADE A / B & SEBI GRADE A PATTERN): Inside "text", you MUST include a COMPLETE, cohesive, ultra-dense formal economic/banking/regulatory passage that is STRICTLY 100–120 WORDS LONG (NEVER 200, 300, or 350 words! Count the passage words before finalizing).
+   - Precede the passage with the instruction to write a précis strictly in 30–40 words (about one-third of the passage length) and assign a suitable 4–7 word title.
+   - Make the 100–120 word passage tough—RBI Grade A/B & SEBI Grade A calibre—rich in interdependent clauses, policy trade-offs, and formal register so distilling it into 30–40 original words requires sharp abstraction without verbatim copying.
+   - Set "maxMarks": 10 and "wordLimit": 40.
+   - The "modelAnswer" MUST contain "Title: ..." followed by a tightly paraphrased 30–40 word précis (count the body words!).
+CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with a complete 100–120 word embedded source passage for the Précis.`;
 
     jsonSchemaExample = `{
   "questions": [
@@ -839,33 +842,36 @@ CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with a complete embedded s
       "sourceTag": "Dynamic",
       "isPyq": false,
       "topic": "Paper 2 · Précis Writing (10 Marks)",
-      "text": "Write a précis of the following passage in approximately 120 words (about one-third of its original length) and give it a suitable title:\\n\\n[Full 360-word formal economic/policy passage here...]",
+      "text": "Write a précis of the following passage in 30–40 words (about one-third of its original length) and give it a suitable title:\\n\\nRapid expansion of unsecured retail lending has boosted private consumption across emerging economies, yet financial regulators increasingly caution that aggressive underwriting may conceal latent household balance-sheet stress. When consumer credit growth persistently outpaces real wage gains, debt-servicing ratios quietly deteriorate, sharply elevating delinquency risks once domestic monetary conditions tighten. Although digital lending platforms have demonstrably widened formal credit access and lowered origination costs, algorithmic scoring models remain largely untested across full macroeconomic downturn cycles. Consequently, central banks and securities supervisors emphasize preemptive macroprudential safeguards—including calibrated risk weights, transparent borrower disclosures, and unified credit-bureau reporting—to sustain durable financial inclusion without eroding lender resilience or triggering destabilizing systemic spillovers.",
       "maxMarks": 10,
-      "wordLimit": 120,
+      "wordLimit": 40,
       "markingScheme": {
         "Accuracy & Core Idea Retention": 3.5,
-        "Brevity & Word-Limit Adherence (~120w)": 2.5,
+        "Brevity & Word-Limit Adherence (30–40w)": 2.5,
         "Apt Title & Paraphrasing": 2.0,
-        "Grammatical Clarity": 2.0
+        "Grammatical Clarity & Tone": 2.0
       },
-      "modelAnswer": "Title: Building Resilient Supply Chains Through Domestic Capacity\\n\\n[Concise 120-word précis summarizing core points in original phrasing...]"
+      "modelAnswer": "Title: Balancing Retail Credit Growth With Stability\\n\\nFast-growing digital retail credit expands inclusion but risks masking household stress when borrowing exceeds wages. Regulators therefore advocate timely macroprudential safeguards, stronger disclosures, and credit oversight to preserve access while protecting systemic lender stability."
     }
   ]
 }`;
   } else if (subjectSlug === 'english-writing') {
     subjectSpecificRules = `
-SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE B PHASE 2 PAPER II):
+SUBJECT-SPECIFIC MANDATE (ENGLISH WRITING SKILLS - RBI GRADE B PHASE 2 PAPER II | RBI/SEBI CALIBRE):
 100-mark official descriptive examination (90 minutes) consisting of EXACTLY 3 tasks totaling 100 marks:
 1. QUESTION 1 — ESSAY WRITING (maxMarks: 40, wordLimit: 400, sourceTag: "Static"):
-   - Provide an authoritative central banking / macroeconomic / fintech / institutional governance essay topic.
+   - Provide an authoritative central banking / macroeconomic / SEBI capital-market / fintech / institutional governance essay topic.
    - Set "maxMarks": 40 and "wordLimit": 400.
-2. QUESTION 2 — PRÉCIS WRITING (maxMarks: 30, wordLimit: 170, sourceTag: "Static"):
-   - Inside "text", you MUST include a COMPLETE, cohesive ~420–480 word formal financial/economic speech excerpt or policy report paragraph right inside the prompt followed by instructions to write a précis in ~170 words with an apt title.
-   - Set "maxMarks": 30 and "wordLimit": 170.
+2. QUESTION 2 — PRÉCIS WRITING (maxMarks: 30, wordLimit: 40, sourceTag: "Static"):
+   - CRITICAL LENGTH RULE (OFFICIAL RBI GRADE A / B & SEBI GRADE A PATTERN): Inside "text", you MUST include a COMPLETE, cohesive, ultra-dense formal central-banking, macroeconomic, or securities-regulation excerpt that is STRICTLY 100–120 WORDS LONG (NEVER 250, 350, or 450 words! Count the passage words carefully before finalizing).
+   - Precede the passage with instructions to write a précis strictly in 30–40 words (about one-third of its original length) and provide a suitable 4–7 word title.
+   - Because the excerpt is short (100–120 words), demand RBI Grade B / SEBI Grade A toughness: pack layered arguments, subtle conditional qualifiers, institutional jargon, and competing policy objectives into tight academic prose so summarizing it into 30–40 original words is genuinely challenging.
+   - Set "maxMarks": 30 and "wordLimit": 40.
+   - The "modelAnswer" MUST contain "Title: ..." followed by a tightly paraphrased 30–40 word précis (count the body words!).
 3. QUESTION 3 — READING COMPREHENSION (maxMarks: 30, wordLimit: 350, sourceTag: "Dynamic"):
    - Inside "text", you MUST include a COMPLETE ~350–400 word dense editorial/financial passage followed by 5 numbered analytical sub-questions (Q1–Q5) requiring concise descriptive answers in the candidate's own words.
    - Set "maxMarks": 30 and "wordLimit": 350.
-CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with complete embedded passages for Précis and Reading Comprehension.`;
+CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with a complete 100–120 word passage for Précis and a full passage for Reading Comprehension.`;
 
     jsonSchemaExample = `{
   "questions": [
@@ -890,16 +896,16 @@ CRITICAL: Output ALL ${totalDescs || 3} tasks cleanly with complete embedded pas
       "sourceTag": "Static",
       "isPyq": false,
       "topic": "Paper II · Précis Writing (30 Marks)",
-      "text": "Write a précis of the following passage in approximately 170 words, reducing it to one-third of its original length, and provide a suitable title:\\n\\n[Full 450-word formal central banking speech excerpt here...]",
+      "text": "Write a précis of the following passage in 30–40 words (about one-third of its original length) and provide a suitable title:\\n\\nMonetary policy effectiveness depends not merely on nominal policy-rate adjustments but critically on the speed, depth, and symmetry of transmission across banking and corporate bond markets. When recurrent supply-side shocks coexist with persistent fiscal deficits and uneven systemic liquidity, aggressive rate hikes risk curbing productive private investment long before moderating volatile food prices. Conversely, premature easing can swiftly unanchor household inflation expectations and weaken external balances amid volatile global capital flows. Central banks and market regulators must therefore pair calibrated interest-rate guidance with credible forward communication and targeted liquidity management, safeguarding enduring price stability while preserving macro-financial resilience and non-inflationary growth across deeply interconnected emerging market economies.",
       "maxMarks": 30,
-      "wordLimit": 170,
+      "wordLimit": 40,
       "markingScheme": {
         "Accuracy & Central Idea Retention": 10.0,
-        "Brevity & Word-Limit Adherence (170w)": 8.0,
+        "Brevity & Word-Limit Adherence (30–40w)": 8.0,
         "Apt Title & Paraphrasing Quality": 6.0,
         "Grammatical Clarity & Tone": 6.0
       },
-      "modelAnswer": "Title: Calibrating Monetary Transmission Amid Global Supply Shocks\\n\\n[Concise 170-word précis summarizing core arguments without verbatim copying...]"
+      "modelAnswer": "Title: Calibrating Monetary Transmission Under Supply Shocks\\n\\nEffective monetary policy requires smooth market transmission, yet supply shocks and fiscal pressures complicate rate adjustments. Central banks must balance inflation control with growth through calibrated rates, credible communication, and agile liquidity management to ensure resilience."
     },
     {
       "type": "Descriptive",
@@ -1233,7 +1239,13 @@ app.post('/api/generate-questions', async (req, res) => {
         return out;
       } else {
         const maxMarks = typeof q.maxMarks === 'number' && q.maxMarks > 0 ? q.maxMarks : 15;
-        const wordLimit = typeof q.wordLimit === 'number' && q.wordLimit > 0 ? q.wordLimit : (maxMarks === 10 ? 400 : maxMarks === 30 ? 170 : maxMarks === 40 ? 400 : 600);
+        const isPrecis = /pr[eé]cis/i.test(`${q.topic || ''} ${text || ''}`);
+        let wordLimit = typeof q.wordLimit === 'number' && q.wordLimit > 0
+          ? q.wordLimit
+          : (isPrecis ? 40 : maxMarks === 10 ? 325 : maxMarks === 30 ? 350 : maxMarks === 40 ? 400 : 600);
+        if (isPrecis && wordLimit > 45) {
+          wordLimit = 40;
+        }
 
         let markingScheme = q.markingScheme;
         if (!markingScheme || typeof markingScheme !== 'object' || Object.keys(markingScheme).length === 0) {
@@ -1244,6 +1256,14 @@ app.post('/api/generate-questions', async (req, res) => {
             "Regulatory & Policy Grounding": split,
             "Structure & Pragmatic Roadmap": Number((maxMarks - (split * 3)).toFixed(1))
           };
+        } else if (isPrecis) {
+          // Ensure any stale brevity rubric label like "(~120w)" or "(170w)" reflects 30–40w
+          const cleanedScheme: Record<string, any> = {};
+          for (const [k, v] of Object.entries(markingScheme)) {
+            const updatedKey = k.replace(/\(\s*~?\d+\s*w\s*\)/i, '(30–40w)');
+            cleanedScheme[updatedKey] = v;
+          }
+          markingScheme = cleanedScheme;
         }
 
         return {
@@ -1291,6 +1311,62 @@ app.post('/api/generate-questions', async (req, res) => {
       });
     });
 
+    // 3. Enforce strict RBI/SEBI précis passage length (100–120 words -> 30–40 word précis)
+    const countWords = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+    for (let i = 0; i < normalizedQuestions.length; i++) {
+      const nq = normalizedQuestions[i];
+      if (nq.type !== 'Descriptive') continue;
+      const isPrecis = /pr[eé]cis/i.test(`${nq.topic || ''} ${nq.text || ''}`);
+      if (!isPrecis) continue;
+
+      nq.wordLimit = 40;
+      const parts = String(nq.text || '').split(/\n\s*\n/);
+      const passage = parts.length > 1 ? parts.slice(1).join('\n\n').trim() : String(nq.text || '').trim();
+      const passageWordCount = countWords(passage);
+      const canonicalInstruction = 'Write a précis of the following passage in 30–40 words (about one-third of its original length) and give it a suitable title:';
+
+      if (passageWordCount > 130 || passageWordCount < 85) {
+        try {
+          const rewritePrompt = `You are the Chief Examiner for RBI Grade A, RBI Grade B, and SEBI Grade A English Descriptive Papers.
+Rewrite the following précis passage so that it is STRICTLY between 100 and 118 words long (count every single word carefully). Preserve its central-banking / economic / regulatory depth and difficulty — dense, formal, multi-layered institutional prose worthy of RBI Grade A/B and SEBI Grade A — while tightening it cleanly without truncating ideas.
+
+Original passage (${passageWordCount} words):
+"""
+${passage}
+"""
+
+Also write an ideal model précis containing a 4–7 word "Title: ..." line followed by a tightly paraphrased body of STRICTLY 32–38 words (zero verbatim copying).
+
+Return valid JSON only:
+{
+  "passage": "Strictly 100–118 word formal passage here...",
+  "modelAnswer": "Title: Concise Apt Title Here\\n\\nStrictly 32–38 word original précis body here..."
+}`;
+          const rewriteRaw = await callGeminiWithRetry(rewritePrompt);
+          const rewritten = safeJsonParse(rewriteRaw);
+          if (rewritten?.passage && typeof rewritten.passage === 'string') {
+            const cleanedPassage = rewritten.passage.trim();
+            const newCount = countWords(cleanedPassage);
+            if (newCount >= 80 && newCount <= 145) {
+              nq.text = `${canonicalInstruction}\n\n${cleanedPassage}`;
+              if (rewritten.modelAnswer && typeof rewritten.modelAnswer === 'string') {
+                nq.modelAnswer = rewritten.modelAnswer.trim();
+              }
+            } else {
+              nq.text = `${canonicalInstruction}\n\n${passage}`;
+            }
+          }
+        } catch (rewriteErr) {
+          console.warn('Précis length tightening skipped:', rewriteErr);
+          if (parts.length > 1) {
+            nq.text = `${canonicalInstruction}\n\n${passage}`;
+          }
+        }
+      } else if (parts.length > 1) {
+        nq.text = `${canonicalInstruction}\n\n${passage}`;
+      }
+    }
+
     res.json({ questions: normalizedQuestions });
   } catch (error) {
     console.error("Generate questions error:", error);
@@ -1301,9 +1377,23 @@ app.post('/api/generate-questions', async (req, res) => {
 app.post('/api/evaluate-descriptive', async (req, res) => {
   try {
     const { question, userAnswer } = req.body;
-    
+    const rawAns = String(userAnswer || '').trim();
+    const isPrecis = /pr[eé]cis/i.test(`${question?.topic || ''} ${question?.text || ''}`);
+
     const maxMarks = typeof question.maxMarks === 'number' && question.maxMarks > 0 ? question.maxMarks : 15;
-    const wordLimit = question.wordLimit || (maxMarks === 10 ? 400 : 600);
+    let wordLimit = typeof question.wordLimit === 'number' && question.wordLimit > 0
+      ? question.wordLimit
+      : (isPrecis ? 40 : maxMarks === 10 ? 325 : maxMarks === 30 ? 350 : maxMarks === 40 ? 400 : 600);
+    if (isPrecis && wordLimit > 45) {
+      wordLimit = 40;
+    }
+
+    const totalSubmittedWords = rawAns ? rawAns.split(/\s+/).filter(Boolean).length : 0;
+    const titleLineMatch = rawAns.match(/^\s*title\s*:\s*([^\n]+)\n+([\s\S]*)$/i);
+    const hasExplicitTitle = Boolean(titleLineMatch);
+    const bodyWordCount = titleLineMatch
+      ? titleLineMatch[2].trim().split(/\s+/).filter(Boolean).length
+      : totalSubmittedWords;
 
     // Determine target dimension keys and max values from question.markingScheme if present
     const defaultScheme = maxMarks === 10 
@@ -1320,14 +1410,15 @@ app.post('/api/evaluate-descriptive', async (req, res) => {
       question?.subjectSlug === 'grade-a-english-writing' ||
       question?.sectionId === 'sub_english_writing' ||
       question?.sectionId === 'sub_ga_english_writing' ||
+      isPrecis ||
       maxMarks >= 30;
 
     const evaluatorPersona = isEnglishWriting
       ? isGradeA
-        ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills — 2 Essays × 10 Marks + 1 Précis × 10 Marks).
-Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~300–350w for Essay, ~1/3 length with apt title for Précis).`
-        : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension).
-Evaluate the candidate's written submission on editorial coherence, formal register, structural flow, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~400w for Essay, ~170w for Précis with title, concise answers for RC). Do NOT penalize an English Précis or RC for omitting RBI statutory sections unless relevant to the source text.`
+        ? `You are the Chief Examiner for RBI Grade A (General) Paper 2 (English Writing Skills), calibrated strictly to RBI Grade A, RBI Grade B, and SEBI Grade A descriptive toughness.
+Evaluate the candidate's written submission on editorial coherence, formal register, clarity, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~300–350w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage).`
+        : `You are the Chief Examiner for RBI Grade B Phase II Paper II (English Writing Skills — Essay, Précis Writing & Reading Comprehension), calibrated strictly to RBI Grade B, RBI Grade A, and SEBI Grade A descriptive toughness.
+Evaluate the candidate's written submission on editorial coherence, formal register, structural flow, grammatical accuracy, paraphrasing originality, and strict word-count discipline (~400w for Essay, strictly 30–40w body + apt 4–7 word title for Précis from a 100–120w passage, concise answers for RC). Do NOT penalize an English Précis or RC for omitting RBI statutory sections unless relevant to the source text.`
       : `You are the Chief Examiner and Senior Evaluator for the Reserve Bank of India (RBI) Grade B (Phase II) Examination for Economic & Social Issues (ESI) and Finance & Management (FM).
 Evaluate the candidate's descriptive answer with the highest standards of central banking rigor, analytical depth, statutory grounding, and institutional accuracy.
 
@@ -1339,6 +1430,20 @@ EXAMINATION BENCHMARK & RIGOR (RBI GRADE B & BEYOND):
    - A strong answer demonstrating multi-dimensional analysis (statutory authority, balance sheet impact, transmission channels, trade-offs, and systemic implications) receives 60-75% marks.
    - 75%+ marks are strictly reserved for answers that match or exceed topper quality with precise regulatory grounding, empirical awareness, and a structured policy way forward.`;
 
+    const wordDisciplineBlock = isPrecis
+      ? `Word Count & Completeness Discipline (OFFICIAL RBI GRADE A/B & SEBI GRADE A PRÉCIS RUBRIC):
+   - Source passage length is ~100–120 words. Target précis body length is STRICTLY 30–40 words (one-third rule) plus a concise, apt 4–7 word title.
+   - Measured candidate length: ${bodyWordCount} body words (${totalSubmittedWords} total words including any title line; explicit "Title:" detected: ${hasExplicitTitle ? 'Yes' : 'No'}).
+   - Strict length enforcement:
+     * 30–40 body words: Full credit potential on brevity/word-limit adherence.
+     * 25–29 or 41–45 body words: Minor deduction on brevity (10–25% off the brevity criterion).
+     * >45 body words: Significant penalty on brevity (40–70% off the brevity criterion); >55 words receives near-zero for brevity.
+     * <25 body words: Penalize over-compression / missing essential qualifiers.
+   - Penalize verbatim copying of consecutive 4+ word phrases from the source passage; reward sharp original paraphrasing, logical compression, preservation of nuanced trade-offs, and an apt non-generic title.`
+      : `Word Count & Completeness Discipline:
+   - Target word limit is ${wordLimit} words. Measured candidate length: ${totalSubmittedWords} words.
+   - Evaluate whether all sub-parts and core analytical demands of the question are addressed. Penalize omitted dimensions or severe brevity.`;
+
     const prompt = `${evaluatorPersona}
 
 Dimensions & Marking Scheme:
@@ -1346,9 +1451,7 @@ Dimensions & Marking Scheme:
    ${JSON.stringify(effectiveScheme, null, 2)}
    Ensure each criterion's score in "scoreBreakdown" is realistic and does NOT exceed its allocated maximum marks. The sum of these dimension scores must equal "totalScore".
 
-Word Count & Completeness Discipline:
-   - Target word limit is ${wordLimit} words.
-   - Evaluate whether all sub-parts and core analytical demands of the question are addressed. Penalize omitted dimensions or severe brevity.
+${wordDisciplineBlock}
 
 Question:
 "${question.text}"
@@ -1366,28 +1469,28 @@ ${question.modelAnswer || "Comprehensive model answer with definitions, statutor
 Output valid JSON matching this exact schema:
 {
   "totalScore": 7.5, // Number out of ${maxMarks} (sum of criteria scores)
-  "evaluationSummary": "Concise 2-3 sentence executive summary assessing the answer against RBI Grade B Phase II standards.",
+  "evaluationSummary": "Concise 2-3 sentence executive summary assessing the answer against ${isGradeA ? 'RBI Grade A' : 'RBI Grade B'} & SEBI Grade A descriptive standards.",
   "scoreBreakdown": ${JSON.stringify(Object.fromEntries(Object.entries(effectiveScheme).map(([k, v]) => [k, Number(((v as number) * 0.7).toFixed(1))])))} ,
   "keyStrengths": [
     "Identified key concepts and definitions accurately",
-    "Grounded discussion in appropriate central banking context"
+    "Maintained formal institutional tone and clarity"
   ],
   "criticalGaps": [
-    "Specific statutory section, circular, or transmission channel omitted",
-    "Unaddressed systemic risk or policy trade-off"
+    "${isPrecis ? 'Specific core argument/qualifier dropped, verbatim phrasing lifted, or word-count breach' : 'Specific statutory section, circular, or transmission channel omitted'}",
+    "${isPrecis ? 'Title precision or sentence compression opportunity missed' : 'Unaddressed systemic risk or policy trade-off'}"
   ],
   "topperInsights": [
-    "High-yield RBI committee report or policy document to cite (e.g. FSR, Annual Report, Currency & Finance Report)",
-    "Empirical banking metric or international regulatory benchmark (e.g. BIS/Basel III)"
+    "${isPrecis ? 'How toppers compress two interdependent clauses into one crisp phrase using nominalization' : 'High-yield RBI committee report or policy document to cite (e.g. FSR, Annual Report, Currency & Finance Report)'}",
+    "${isPrecis ? 'Model title phrasing that encapsulates the central policy tension in 4–6 words' : 'Empirical banking metric or international regulatory benchmark (e.g. BIS/Basel III)'}"
   ],
   "feedbackPoints": [
-    "Content coverage assessment: Detail on statutory grounding (e.g. Sections of BR Act 1949 / RBI Act 1934), policy context, and completeness.",
-    "Structure assessment: Observations on logical flow, headings, comparative tables vs. analytical paragraphs, and word limit discipline.",
-    "Language & terminology assessment: Precision in using technical central banking terms (e.g. NDTL, monetary transmission, LAF corridor, asset-liability matching)."
+    "${isPrecis ? 'Core idea retention & paraphrasing originality relative to the 100–120 word source passage.' : 'Content coverage assessment: Detail on statutory grounding (e.g. Sections of BR Act 1949 / RBI Act 1934), policy context, and completeness.'}",
+    "${isPrecis ? 'Word-count discipline check against the strict 30–40 word précis band and aptness of title.' : 'Structure assessment: Observations on logical flow, headings, comparative tables vs. analytical paragraphs, and word limit discipline.'}",
+    "${isPrecis ? 'Grammatical economy, precision of verbs, and formal RBI/SEBI institutional register.' : 'Language & terminology assessment: Precision in using technical central banking terms (e.g. NDTL, monetary transmission, LAF corridor, asset-liability matching).'}"
   ],
   "suggestions": [
-    "Actionable recommendation to elevate the answer to RBI Grade B topper level (e.g. incorporating specific transmission channels or committee recommendations).",
-    "Structural or presentation enhancement for high-scoring impact in Phase II."
+    "${isPrecis ? 'Concrete rewrite tip to tighten wording into the exact 30–40 word RBI/SEBI scoring band without dropping nuance.' : 'Actionable recommendation to elevate the answer to RBI Grade B topper level (e.g. incorporating specific transmission channels or committee recommendations).'}",
+    "${isPrecis ? 'Replace copied clauses with concise single-phrase abstractions.' : 'Structural or presentation enhancement for high-scoring impact in Phase II.'}"
   ]
 }`;
 

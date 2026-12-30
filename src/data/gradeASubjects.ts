@@ -207,7 +207,7 @@ export const GRADE_A_INITIAL_SUBJECTS: Subject[] = [
       primaryDescLabel: 'Essays (2 × 10 Marks)',
       primaryDescSubtext: '2 structured essays (~300–350 words each) on banking, economy, society or technology',
       secondaryDescLabel: 'Précis Writing (1 × 10 Marks)',
-      secondaryDescSubtext: '1 concise summary (~1/3 length with apt title) of a formal policy/economic passage',
+      secondaryDescSubtext: '1 concise 30–40 word summary (with apt title) of a dense 100–120 word RBI/SEBI-level passage',
       fullMock: { mcqStatic: 0, mcqDynamic: 0, descStatic: 2, descDynamic: 1, pyqCount: 0, durationMinutes: 45 },
       sectional: { mcqStatic: 0, mcqDynamic: 0, descStatic: 1, descDynamic: 1, pyqCount: 0, durationMinutes: 30 },
       topicDrill: { mcqStatic: 0, mcqDynamic: 0, descStatic: 1, descDynamic: 0, pyqCount: 0, durationMinutes: 15 }
@@ -216,7 +216,7 @@ export const GRADE_A_INITIAL_SUBJECTS: Subject[] = [
     syllabusTopics: [
       'Essay Writing — Economy, Banking & Financial Inclusion (~300–350 words, 10 Marks)',
       'Essay Writing — Social Issues, Governance & Technology (~300–350 words, 10 Marks)',
-      'Précis Writing — Summarising Formal Speeches & Reports (~1/3 length + title, 10 Marks)'
+      'Précis Writing — Summarising 100–120 Word Speeches & Reports (30–40 words + apt title, 10 Marks)'
     ],
     description: 'Paper 2 (3 Qs · 30 Marks · 45 min): Keyboard-typed descriptive paper comprising 2 Essays (10M each) + 1 Précis (10M). No negative marking.'
   }
@@ -306,7 +306,7 @@ export const GRADE_A_SYLLABUS_SECTIONS: SyllabusSectionItem[] = [
     topics: [
       { id: 'ga_w1', phase: 'Phase 2', section: 'Writing', topic: 'Essay Writing — Economy & Banking', whatToCover: 'Structured 300–350 word essays (10M) on inflation, fintech, inclusion & growth', highWeightage: true, subjectSlug: 'grade-a-english-writing' },
       { id: 'ga_w2', phase: 'Phase 2', section: 'Writing', topic: 'Essay Writing — Social & Tech Themes', whatToCover: 'Structured 300–350 word essays (10M) on AI, climate, education & governance', highWeightage: true, subjectSlug: 'grade-a-english-writing' },
-      { id: 'ga_w3', phase: 'Phase 2', section: 'Writing', topic: 'Précis Writing (10 Marks)', whatToCover: 'Original 1/3-length summary with apt title capturing core arguments cleanly', highWeightage: true, subjectSlug: 'grade-a-english-writing' }
+      { id: 'ga_w3', phase: 'Phase 2', section: 'Writing', topic: 'Précis Writing (10 Marks)', whatToCover: 'Original 30–40 word summary (with apt title) distilled from a dense 100–120 word RBI/SEBI-calibre passage', highWeightage: true, subjectSlug: 'grade-a-english-writing' }
     ]
   }
 ];

@@ -227,7 +227,7 @@ export const INITIAL_SUBJECTS: Subject[] = [
       secondaryMcqLabel: 'Editorial Vocabulary MCQs',
       secondaryMcqSubtext: 'Formal central banking terminology',
       primaryDescLabel: 'Official Essay & Speech Précis',
-      primaryDescSubtext: '400-word economic/tech essay + 170-word central banking précis prompt',
+      primaryDescSubtext: '400-word economic/tech essay + 30–40 word précis from a 100–120 word RBI/SEBI-level passage',
       secondaryDescLabel: 'Business Reading Comprehension',
       secondaryDescSubtext: 'Descriptive analytical answers based on dense editorial passage',
       fullMock: { mcqStatic: 0, mcqDynamic: 0, descStatic: 2, descDynamic: 1, pyqCount: 0, durationMinutes: 90 },
@@ -237,7 +237,7 @@ export const INITIAL_SUBJECTS: Subject[] = [
     categories: ['Essay Writing', 'Precis Writing', 'Reading Comprehension', 'Business Correspondence'],
     syllabusTopics: [
       'Essay Writing (400 words on economic, social, technological or current themes)',
-      'Precis Writing (170 words summarising official banking speech or policy report)',
+      'Precis Writing (30–40 words summarising a dense 100–120 word RBI/SEBI-calibre passage with title)',
       'Reading Comprehension (Descriptive analysis & inferences on dense passages)',
       'Business & Office Correspondence (Formal central banking letters & policy memos)'
     ],
